@@ -5,6 +5,6 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 try{const url='http://127.0.0.1:'+server.address().port;
 const collection=new Collection({info:{name:'isolated',schema:'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},item:[{name:'probe',request:{method:'GET',url,header:[{key:'Authorization',value:'Bearer '+secret}]},event:[{listen:'prerequest',script:{exec:["pm.sendRequest({url:'http://192.0.2.1:80',timeout:1000},function(err){pm.test('egress denied',()=>pm.expect(Boolean(err)).to.eql(true));});"]}},{listen:'test',script:{exec:["pm.test('authorized local request',()=>pm.response.to.have.status(200));"]}}]}]});
 let count=0,failures=0;await new Promise((ok,fail)=>new Runtime.Runner().run(collection,{timeout:{request:3000,script:5000}},(e,run)=>{if(e)return fail(e);run.start({assertion:(c,items)=>{for(const a of items){count++;if(a.error)failures++;}},done:e=>e?fail(e):ok()});}));
-assert.equal(count,2);assert.equal(failures,0);assert.equal(received,1);
+console.log(JSON.stringify({count,failures,received}));assert.equal(count,2);assert.equal(failures,0);assert.equal(received,1);
 const report=JSON.stringify({assertions:count,failures,scope:'container network none; loopback only'});assert.ok(!report.includes(secret));fs.writeFileSync('/evidence/network-result.json',report);
-}finally{server.close();}})().catch(()=>{console.error('isolated probe failed');process.exitCode=1});
+}finally{server.close();}})().catch(e=>{console.error('isolated probe failed',JSON.stringify({name:e.name,code:e.code,actual:typeof e.actual==='number'?e.actual:undefined,expected:typeof e.expected==='number'?e.expected:undefined}));process.exitCode=1});
