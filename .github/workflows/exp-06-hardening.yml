@@ -1,0 +1,41 @@
+name: EXP-06 hardening
+on:
+  push:
+    paths:
+      - '.github/workflows/exp-06-hardening.yml'
+      - 'experiments/exp-06/network-isolation.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hardening:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p evidence
+          docker run --rm -v "$PWD:/work" -w /work node:22-bookworm-slim sh -c 'npm init -y >/dev/null && npm install --save-exact postman-runtime@7.39.1 postman-collection@4.5.0 && npm ci'
+          cp package-lock.json evidence/
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges -v "$PWD:/work:ro" -v "$PWD/evidence:/evidence" -w /work node:22-bookworm-slim node experiments/exp-06/network-isolation.cjs
+      - name: Vault TLS verification
+        run: |
+          mkdir -p tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -keyout tls/key.pem -out tls/cert.pem 2>/dev/null
+          chmod 644 tls/key.pem
+          docker run -d --name vault-tls -p 127.0.0.1:8200:8200 -v "$PWD/tls:/tls:ro" -e VAULT_DEV_ROOT_TOKEN_ID=synthetic-ci-root -e VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200 hashicorp/vault:1.18.5 server -dev -dev-tls -dev-tls-cert-dir=/tmp
+          for i in $(seq 1 30); do docker cp vault-tls:/tmp/vault-ca.pem tls/ca.pem && curl --cacert tls/ca.pem -fsS https://localhost:8200/v1/sys/health && break; sleep 1; done
+          curl --cacert tls/ca.pem -fsS https://localhost:8200/v1/sys/health >/dev/null
+          if curl -fsS https://localhost:8200/v1/sys/health >/dev/null 2>&1; then exit 1; fi
+          echo '{"trusted_ca":true,"untrusted_ca_rejected":true}' > evidence/tls-result.json
+      - name: Scan evidence
+        if: always()
+        run: |
+          if grep -R -l 'synthetic-ci-root' evidence; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hardening-evidence
+          path: evidence/
+      - run: docker rm -f vault-tls
+        if: always()
