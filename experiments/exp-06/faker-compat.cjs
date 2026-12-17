@@ -13,4 +13,4 @@ if(key==='random'&&m==='word')return target.word.sample.bind(target.word);
 if(key==='random'&&m==='words')return target.lorem.words.bind(target.lorem);
 const owner=typeof ns[m]==='function'?ns:modern;const fn=owner[m]||modern[methods[m]];return typeof fn==='function'?fn.bind(owner):fn;}});}});
 cache.set(faker,proxy);return proxy;}
-Module._load=function(request,parent,isMain){const result=original.apply(this,arguments);if(request!=='@faker-js/faker'||!parent?.filename.includes('postman-collection'))return result;return {...result,faker:adapt(result.faker)};};
+Module._load=function(request,parent,isMain){const result=original.apply(this,arguments);if(!['@faker-js/faker','@faker-js/faker/locale/en'].includes(request)||!parent?.filename.includes('postman-collection'))return result;const adapted=adapt(result.faker||result.default||result);return new Proxy(result,{get(target,key){if(key==='faker'||key==='default')return adapted;if(key in adapted)return adapted[key];return Reflect.get(target,key);}});};
