@@ -13,12 +13,14 @@ G0:
 G1:
   status: PROPOSED
   proposal:
-    result: CONDITIONAL
+    result: READY
     checks:
-    - OKF validator passed; external source verification remains pending
+    - Documentary review sufficient for problem framing; empirical hypotheses remain
+      open
     evidence_refs:
     - design/ideation/postmanrunner-ideation-001/opportunity-map.md
-    recorded_at: '2026-12-17T12:15:41+00:00'
+    - .iap_kbm/solution-ideation/runs/postmanrunner-ideation-001/gates/G1/evidence/competitive-source-review.md
+    recorded_at: '2026-12-17T12:20:52+00:00'
   decision: null
   artifacts: []
   at_risk: null
