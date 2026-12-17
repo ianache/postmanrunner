@@ -17,13 +17,19 @@ tasks:
     execution_count: 1
     claude_session: null
   T02:
-    status: IN_PROGRESS
+    status: DONE
     execution_id: 2265216ffe9c41c49368ed41287f2480
-    evidence: []
+    evidence:
+    - path: tasks/T02/evidence/problem-framing.md
+      sha256: 81d43acea44bc0951f19c945714280fdb5619a96cfac323e82d9a39391a8f046
+      source: design/ideation/postmanrunner-ideation-001/problem-framing.md
+    - path: tasks/T02/evidence/problem-framing.md
+      sha256: 81d43acea44bc0951f19c945714280fdb5619a96cfac323e82d9a39391a8f046
+      source: design/ideation/postmanrunner-ideation-001/problem-framing.md
     at_risk: null
-    updated_at: '2026-12-17T12:23:05+00:00'
+    updated_at: '2026-12-17T12:31:10+00:00'
     first_started_at: '2026-12-17T12:23:05+00:00'
-    finished_at: null
+    finished_at: '2026-12-17T12:31:10+00:00'
     execution_count: 1
     claude_session: null
   T03:
@@ -86,5 +92,17 @@ history:
   from: PENDING
   to: IN_PROGRESS
   at: '2026-12-17T12:23:05+00:00'
+  actor: process:solution-ideation
+  reason: null
+- task: T02
+  from: IN_PROGRESS
+  to: IN_REVIEW
+  at: '2026-12-17T12:31:09+00:00'
+  actor: process:solution-ideation
+  reason: Problem framing reviewed; stakeholder confirmation and baseline remain pending
+- task: T02
+  from: IN_REVIEW
+  to: DONE
+  at: '2026-12-17T12:31:10+00:00'
   actor: process:solution-ideation
   reason: null

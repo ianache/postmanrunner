@@ -31,8 +31,14 @@ G1:
   artifacts: []
   at_risk: null
 G2:
-  status: PENDING
-  proposal: null
+  status: PROPOSED
+  proposal:
+    result: CONDITIONAL
+    checks:
+    - OKF validator passed; stakeholder priorities and baseline remain unconfirmed
+    evidence_refs:
+    - design/ideation/postmanrunner-ideation-001/problem-framing.md
+    recorded_at: '2026-12-17T12:31:10+00:00'
   decision: null
   artifacts: []
   at_risk: null
