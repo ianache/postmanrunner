@@ -1,0 +1,28 @@
+name: EXP-01 runtime smoke
+on:
+  push:
+    paths:
+      - '.github/workflows/exp-01-smoke.yml'
+      - 'experiments/exp-01/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund --no-save newman@6.2.1 postman-runtime@7.39.1 postman-collection@4.5.0
+      - run: node experiments/exp-01/runtime-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: runtime-smoke-result
+          path: |
+            smoke-result.json
+            node_modules/.package-lock.json
+          if-no-files-found: warn
