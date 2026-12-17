@@ -19,8 +19,14 @@ jobs:
       - name: Resolve and audit dependencies
         run: |
           mkdir -p evidence
-          npm init -y >/dev/null
-          npm install --save-exact postman-runtime@latest postman-collection@latest
+          npm ci --ignore-scripts
+          npm audit --json > evidence/audit-original.json || true
+          for pkg in handlebars node-forge qs semver uuid @faker-js/faker; do
+            version=$(npm view "$pkg" version)
+            npm pkg set "overrides.$pkg=$version"
+          done
+          npm install --ignore-scripts --package-lock-only
+          npm ci --ignore-scripts
           npm audit --json > evidence/audit-before.json || true
           npm audit fix --ignore-scripts || true
           npm ci --ignore-scripts
@@ -33,7 +39,13 @@ jobs:
       - name: Isolation probe
         run: |
           mkdir -p evidence
-          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges -v "$PWD:/work:ro" -v "$PWD/evidence:/evidence" -w /work node:22-bookworm-slim node experiments/exp-06/network-isolation.cjs
+          docker run --rm --user "$(id -u):$(id -g)" --network none --cap-drop ALL --security-opt no-new-privileges -v "$PWD:/work:ro" -v "$PWD/evidence:/evidence" -w /work node:22-bookworm-slim node experiments/exp-06/network-isolation.cjs
+      - name: Runtime regression corpus
+        if: always()
+        run: |
+          npm install --prefix /tmp/newman-baseline --no-save --ignore-scripts newman@6.2.1
+          NODE_PATH=/tmp/newman-baseline/node_modules node experiments/exp-01/runtime-corpus.cjs
+          cp exp-01-result.json evidence/
       - name: Vault TLS verification
         if: always()
         run: |
@@ -47,7 +59,7 @@ jobs:
           echo '{"trusted_ca":true,"untrusted_ca_rejected":true}' > evidence/tls-result.json
       - name: Enforce dependency security gate
         if: always()
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
       - name: Scan evidence
         if: always()
         run: |
