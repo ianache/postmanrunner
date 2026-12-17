@@ -1,0 +1,6 @@
+actor: human:ILVER
+evidence:
+  path: gates/G1/evidence/G1-HUMAN-DECISION.md
+  sha256: 03795836f5816cc927cb3330c2a05fa6cbb7eba26f6e3d181d3230dd5fb47c24
+at: '2026-12-17T12:23:05+00:00'
+actor_authenticated_by_script: false
