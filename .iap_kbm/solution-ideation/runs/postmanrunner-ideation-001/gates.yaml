@@ -31,7 +31,7 @@ G1:
   artifacts: []
   at_risk: null
 G2:
-  status: PROPOSED
+  status: APPROVED
   proposal:
     result: READY
     checks:
@@ -41,7 +41,13 @@ G2:
     - design/ideation/postmanrunner-ideation-001/problem-framing.md
     - .iap_kbm/solution-ideation/runs/postmanrunner-ideation-001/gates/G2/evidence/problem-framing-confirmation.md
     recorded_at: '2026-12-17T12:34:12+00:00'
-  decision: null
+  decision:
+    actor: human:ILVER
+    evidence:
+      path: gates/G2/evidence/G2-HUMAN-DECISION.md
+      sha256: 57c611efa64aa499555562d96c4111d1331e3874d511265c64689363669588a3
+    at: '2026-12-17T12:36:22+00:00'
+    actor_authenticated_by_script: false
   artifacts: []
   at_risk: null
 G3:
