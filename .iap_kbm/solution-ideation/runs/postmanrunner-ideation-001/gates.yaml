@@ -51,7 +51,7 @@ G2:
   artifacts: []
   at_risk: null
 G3:
-  status: PROPOSED
+  status: APPROVED
   proposal:
     result: READY
     checks:
@@ -60,7 +60,13 @@ G3:
     evidence_refs:
     - design/ideation/postmanrunner-ideation-001/concept-portfolio.md
     recorded_at: '2026-12-17T12:38:12+00:00'
-  decision: null
+  decision:
+    actor: human:ILVER
+    evidence:
+      path: gates/G3/evidence/G3-HUMAN-DECISION.md
+      sha256: aa1a46283f5cb05a0a625b7b1f2cfbbffc4796aced34efa7d566d9dde9c8236e
+    at: '2026-12-17T12:42:32+00:00'
+    actor_authenticated_by_script: false
   artifacts: []
   at_risk: null
 G4:
