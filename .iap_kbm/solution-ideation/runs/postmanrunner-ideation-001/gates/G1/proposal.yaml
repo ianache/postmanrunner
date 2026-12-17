@@ -1,0 +1,6 @@
+result: CONDITIONAL
+checks:
+- OKF validator passed; external source verification remains pending
+evidence_refs:
+- design/ideation/postmanrunner-ideation-001/opportunity-map.md
+recorded_at: '2026-12-17T12:15:41+00:00'

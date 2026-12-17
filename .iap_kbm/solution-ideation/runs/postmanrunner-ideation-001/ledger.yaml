@@ -1,13 +1,19 @@
 schema_version: 1.0.0
 tasks:
   T01:
-    status: IN_PROGRESS
+    status: DONE
     execution_id: 881076eeb0dc46c38e39c79f6e9dc26e
-    evidence: []
+    evidence:
+    - path: tasks/T01/evidence/opportunity-map.md
+      sha256: f037b672cd8d597f6ccbd9282b5735b56bebf4e1ac2292829206acd93710bcff
+      source: design/ideation/postmanrunner-ideation-001/opportunity-map.md
+    - path: tasks/T01/evidence/opportunity-map.md
+      sha256: f037b672cd8d597f6ccbd9282b5735b56bebf4e1ac2292829206acd93710bcff
+      source: design/ideation/postmanrunner-ideation-001/opportunity-map.md
     at_risk: null
-    updated_at: '2026-12-17T06:04:17+00:00'
+    updated_at: '2026-12-17T12:15:41+00:00'
     first_started_at: '2026-12-17T06:04:17+00:00'
-    finished_at: null
+    finished_at: '2026-12-17T12:15:41+00:00'
     execution_count: 1
     claude_session: null
   T02:
@@ -60,5 +66,18 @@ history:
   from: PENDING
   to: IN_PROGRESS
   at: '2026-12-17T06:04:17+00:00'
+  actor: process:solution-ideation
+  reason: null
+- task: T01
+  from: IN_PROGRESS
+  to: IN_REVIEW
+  at: '2026-12-17T12:15:41+00:00'
+  actor: process:solution-ideation
+  reason: Exploratory map reviewed; external capability claims and empirical hypotheses
+    remain explicitly unverified
+- task: T01
+  from: IN_REVIEW
+  to: DONE
+  at: '2026-12-17T12:15:41+00:00'
   actor: process:solution-ideation
   reason: null

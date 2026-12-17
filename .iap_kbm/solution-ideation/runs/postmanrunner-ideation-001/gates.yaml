@@ -11,8 +11,14 @@ G0:
   artifacts: []
   at_risk: null
 G1:
-  status: PENDING
-  proposal: null
+  status: PROPOSED
+  proposal:
+    result: CONDITIONAL
+    checks:
+    - OKF validator passed; external source verification remains pending
+    evidence_refs:
+    - design/ideation/postmanrunner-ideation-001/opportunity-map.md
+    recorded_at: '2026-12-17T12:15:41+00:00'
   decision: null
   artifacts: []
   at_risk: null
