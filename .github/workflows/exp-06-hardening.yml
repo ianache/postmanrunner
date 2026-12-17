@@ -21,14 +21,10 @@ jobs:
           mkdir -p evidence
           npm ci --ignore-scripts
           npm audit --json > evidence/audit-original.json || true
-          for pkg in handlebars node-forge qs semver uuid @faker-js/faker; do
-            version=$(npm view "$pkg" version)
-            npm pkg set "overrides.$pkg=$version"
-          done
+          npm pkg set 'overrides.@faker-js/faker=8.4.1' 'overrides.uuid=11.1.1'
           npm install --ignore-scripts --package-lock-only
           npm ci --ignore-scripts
           npm audit --json > evidence/audit-before.json || true
-          npm audit fix --ignore-scripts || true
           npm ci --ignore-scripts
           npm audit --json > evidence/audit-after.json || true
           cp package-lock.json evidence/
