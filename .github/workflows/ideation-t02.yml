@@ -1,0 +1,54 @@
+name: Ideation T02 validation
+on:
+  push:
+    paths:
+      - '.github/workflows/ideation-t02.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: solution-ideation-bootstrap
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve official tools
+        run: |
+          git clone https://github.com/ianache/ia-plugins-marketplace.git "$RUNNER_TEMP/marketplace"
+          git -C "$RUNNER_TEMP/marketplace" checkout core-v0.2.0
+          python -m pip install "$RUNNER_TEMP/marketplace/plugins/scripts/iap_kbm_core"
+          git -C "$RUNNER_TEMP/marketplace" checkout eb4bc1ec29e191e9b995ebe418c92cfa082e7bf3
+          git -C "$RUNNER_TEMP/marketplace" rev-parse HEAD
+      - name: Validate and review T02
+        shell: bash
+        run: |
+          set -euo pipefail
+          plugin="$RUNNER_TEMP/marketplace/plugins/solution-ideation"
+          script="$plugin/skills/solution-ideation-orchestrator/scripts/workflow.py"
+          python -c 'import json,sys; assert json.load(open(sys.argv[1]))["version"] == "0.7.1"' "$plugin/.claude-plugin/plugin.json"
+          id=postmanrunner-ideation-001
+          doc="design/ideation/$id/problem-framing.md"
+          run=".iap_kbm/solution-ideation/runs/$id"
+          python "$plugin/skills/problem-framing-researcher/scripts/validate.py" "$doc"
+          python "$script" check --run-id "$id"
+          for task in T01 T02 T03 T04 T05 T06; do mkdir -p "$run/tasks/$task/evidence"; done
+          for gate in G0 G1 G2 G3 G4 G5 G6; do mkdir -p "$run/gates/$gate/evidence"; done
+          python "$script" review --run-id "$id" --task T02 --actor process:solution-ideation --evidence "$doc" --reason "Problem framing reviewed; stakeholder confirmation and baseline remain pending"
+          python "$script" complete --run-id "$id" --task T02 --actor process:solution-ideation --evidence "$doc"
+          python "$script" propose-gate --run-id "$id" --gate G2 --result CONDITIONAL --check "OKF validator passed; stakeholder priorities and baseline remain unconfirmed" --evidence "$doc"
+          python "$script" check --run-id "$id"
+          python "$script" status --run-id "$id"
+      - name: Persist official state
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .iap_kbm/solution-ideation/runs/postmanrunner-ideation-001
+          git commit -m 'chore: record T02 review and conditional G2 proposal'
+          git push origin HEAD:main
