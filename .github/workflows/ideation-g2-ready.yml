@@ -1,0 +1,47 @@
+name: Ideation G2 readiness
+on:
+  push:
+    paths:
+      - '.github/workflows/ideation-g2-ready.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: solution-ideation-bootstrap
+  cancel-in-progress: false
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and propose
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone https://github.com/ianache/ia-plugins-marketplace.git "$RUNNER_TEMP/marketplace"
+          git -C "$RUNNER_TEMP/marketplace" checkout core-v0.2.0
+          python -m pip install "$RUNNER_TEMP/marketplace/plugins/scripts/iap_kbm_core"
+          git -C "$RUNNER_TEMP/marketplace" checkout eb4bc1ec29e191e9b995ebe418c92cfa082e7bf3
+          plugin="$RUNNER_TEMP/marketplace/plugins/solution-ideation"
+          script="$plugin/skills/solution-ideation-orchestrator/scripts/workflow.py"
+          id=postmanrunner-ideation-001
+          run=".iap_kbm/solution-ideation/runs/$id"
+          doc="design/ideation/$id/problem-framing.md"
+          supplement="$run/gates/G2/evidence/problem-framing-confirmation.md"
+          test -s "$supplement"
+          python "$plugin/skills/problem-framing-researcher/scripts/validate.py" "$doc"
+          python -c 'import yaml,sys; assert yaml.safe_load(open(sys.argv[1]))["tasks"]["T02"]["status"]=="DONE"; assert yaml.safe_load(open(sys.argv[2]))["G1"]["status"]=="APPROVED"' "$run/ledger.yaml" "$run/gates.yaml"
+          python "$script" check --run-id "$id"
+          python "$script" propose-gate --run-id "$id" --gate G2 --result READY --check "Sponsor confirmed PF-01 through PF-07 and M01 through M07; empirical validation deferred to G5" --evidence "$doc" --evidence "$supplement"
+          python "$script" check --run-id "$id"
+          python "$script" status --run-id "$id"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$run"
+          git commit -m 'chore: propose G2 READY for human decision'
+          git push origin HEAD:main
