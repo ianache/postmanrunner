@@ -33,7 +33,10 @@ jobs:
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add package.json package-lock.json
           git diff --cached --quiet || (git commit -m 'chore: lock audited experiment dependencies' && git push)
+      - name: Adapter unit tests
+        run: node -r ./experiments/exp-06/faker-compat.cjs --test experiments/exp-06/faker-compat.test.cjs
       - name: Diagnose SDK import contract
+        if: always()
         run: |
           node -e "const fs=require('fs');const p=require.resolve('postman-collection/package.json');const s=fs.readFileSync(require('path').join(require('path').dirname(p),'lib/superstring/dynamic-variables.js'),'utf8');console.log(s.split('\\n').slice(0,25).join('\\n'));"
           node -r ./experiments/exp-06/faker-compat.cjs -e "require('postman-collection'); console.log('SDK load PASS')"
