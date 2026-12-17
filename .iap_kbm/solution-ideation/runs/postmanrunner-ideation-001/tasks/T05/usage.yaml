@@ -1,0 +1,10 @@
+task: T05
+session: null
+started_at: '2026-12-17T12:48:20+00:00'
+finished_at: '2026-12-17T12:50:06+00:00'
+closed: true
+duration_seconds: 106
+measured_at: '2026-12-17T12:50:06+00:00'
+source: claude-code-transcript
+usage: null
+reason: sin sesión enlazada

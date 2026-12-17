@@ -65,13 +65,19 @@ tasks:
     execution_count: 1
     claude_session: null
   T05:
-    status: IN_PROGRESS
+    status: DONE
     execution_id: a1c67b9407db4b4c827af6ce3f69d830
-    evidence: []
+    evidence:
+    - path: tasks/T05/evidence/experiment-plan.md
+      sha256: 5ff1c63d195b01f7f176c9eaa12406c4f0544afac1c4e6829ca332f6405cf84d
+      source: design/ideation/postmanrunner-ideation-001/experiment-plan.md
+    - path: tasks/T05/evidence/experiment-plan.md
+      sha256: 5ff1c63d195b01f7f176c9eaa12406c4f0544afac1c4e6829ca332f6405cf84d
+      source: design/ideation/postmanrunner-ideation-001/experiment-plan.md
     at_risk: null
-    updated_at: '2026-12-17T12:48:20+00:00'
+    updated_at: '2026-12-17T12:50:06+00:00'
     first_started_at: '2026-12-17T12:48:20+00:00'
-    finished_at: null
+    finished_at: '2026-12-17T12:50:06+00:00'
     execution_count: 1
     claude_session: null
   T06:
@@ -162,5 +168,17 @@ history:
   from: PENDING
   to: IN_PROGRESS
   at: '2026-12-17T12:48:20+00:00'
+  actor: process:solution-ideation
+  reason: null
+- task: T05
+  from: IN_PROGRESS
+  to: IN_REVIEW
+  at: '2026-12-17T12:50:06+00:00'
+  actor: process:solution-ideation
+  reason: Experiment plan reviewed; all nine experiments remain not-tested
+- task: T05
+  from: IN_REVIEW
+  to: DONE
+  at: '2026-12-17T12:50:06+00:00'
   actor: process:solution-ideation
   reason: null
