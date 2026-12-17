@@ -33,12 +33,14 @@ G1:
 G2:
   status: PROPOSED
   proposal:
-    result: CONDITIONAL
+    result: READY
     checks:
-    - OKF validator passed; stakeholder priorities and baseline remain unconfirmed
+    - Sponsor confirmed PF-01 through PF-07 and M01 through M07; empirical validation
+      deferred to G5
     evidence_refs:
     - design/ideation/postmanrunner-ideation-001/problem-framing.md
-    recorded_at: '2026-12-17T12:31:10+00:00'
+    - .iap_kbm/solution-ideation/runs/postmanrunner-ideation-001/gates/G2/evidence/problem-framing-confirmation.md
+    recorded_at: '2026-12-17T12:34:12+00:00'
   decision: null
   artifacts: []
   at_risk: null
