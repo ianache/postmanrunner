@@ -1,0 +1,12 @@
+schema_version: 1.0.0
+run_id: postmanrunner-ideation-001
+plugin: solution-ideation
+plugin_version: 0.7.1
+pathmap_version: 1.0.0
+workspace_root: /home/runner/work/postmanrunner/postmanrunner
+created_at: '2026-12-17T06:04:17+00:00'
+status: IN_PROGRESS
+meta:
+  scenario: greenfield
+  omitted_gates: []
+  omission_justification: null

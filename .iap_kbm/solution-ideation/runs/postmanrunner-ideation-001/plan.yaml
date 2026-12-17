@@ -1,0 +1,111 @@
+schema_version: 1.0.0
+run_id: postmanrunner-ideation-001
+revision: 0
+tasks:
+- id: T01
+  skill: innovation-opportunity-scout
+  gate: G1
+  depends_on: []
+  requires_gates:
+  - G0
+  outputs:
+  - type: SOL
+    path: design/ideation/postmanrunner-ideation-001/opportunity-map.md
+- id: T02
+  skill: problem-framing-researcher
+  gate: G2
+  depends_on:
+  - T01
+  requires_gates:
+  - G1
+  outputs:
+  - type: SOL
+    path: design/ideation/postmanrunner-ideation-001/problem-framing.md
+- id: T03
+  skill: creative-concept-explorer
+  gate: G3
+  depends_on:
+  - T02
+  requires_gates:
+  - G2
+  outputs:
+  - type: SOL
+    path: design/ideation/postmanrunner-ideation-001/concept-portfolio.md
+- id: T04
+  skill: solution-concept-architect
+  gate: G4
+  depends_on:
+  - T03
+  requires_gates:
+  - G3
+  outputs:
+  - type: SOL
+    path: design/ideation/postmanrunner-ideation-001/solution-concepts.md
+- id: T05
+  skill: innovation-experiment-designer
+  gate: G5
+  depends_on:
+  - T04
+  requires_gates:
+  - G4
+  outputs:
+  - type: SOL
+    path: design/ideation/postmanrunner-ideation-001/experiment-plan.md
+- id: T06
+  skill: innovation-requirements-handoff
+  gate: G6
+  depends_on:
+  - T05
+  requires_gates:
+  - G5
+  outputs:
+  - type: SOL
+    path: design/ideation/postmanrunner-ideation-001/requirements-handoff.md
+gates:
+- id: G0
+  title: G0
+  after: []
+  proposal: optional
+  requires: []
+- id: G1
+  title: G1
+  after:
+  - T01
+  proposal: optional
+  requires:
+  - G0
+- id: G2
+  title: G2
+  after:
+  - T02
+  proposal: optional
+  requires:
+  - G1
+- id: G3
+  title: G3
+  after:
+  - T03
+  proposal: optional
+  requires:
+  - G2
+- id: G4
+  title: G4
+  after:
+  - T04
+  proposal: optional
+  requires:
+  - G3
+- id: G5
+  title: G5
+  after:
+  - T05
+  proposal: optional
+  requires:
+  - G4
+- id: G6
+  title: G6
+  after:
+  - T06
+  proposal: optional
+  requires:
+  - G5

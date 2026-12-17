@@ -1,0 +1,48 @@
+G0:
+  status: APPROVED
+  proposal: null
+  decision:
+    actor: human:ILVER
+    evidence:
+      path: gates/G0/evidence/G0-HUMAN-DECISION.md
+      sha256: 2bd0f8962341833fd7fe0225ff7980343a1cb57ec7218d794edec165d522374d
+    at: '2026-12-17T06:04:17+00:00'
+    actor_authenticated_by_script: false
+  artifacts: []
+  at_risk: null
+G1:
+  status: PENDING
+  proposal: null
+  decision: null
+  artifacts: []
+  at_risk: null
+G2:
+  status: PENDING
+  proposal: null
+  decision: null
+  artifacts: []
+  at_risk: null
+G3:
+  status: PENDING
+  proposal: null
+  decision: null
+  artifacts: []
+  at_risk: null
+G4:
+  status: PENDING
+  proposal: null
+  decision: null
+  artifacts: []
+  at_risk: null
+G5:
+  status: PENDING
+  proposal: null
+  decision: null
+  artifacts: []
+  at_risk: null
+G6:
+  status: PENDING
+  proposal: null
+  decision: null
+  artifacts: []
+  at_risk: null
