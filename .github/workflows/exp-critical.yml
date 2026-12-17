@@ -1,0 +1,45 @@
+name: Critical experiments
+on:
+  push:
+    paths:
+      - '.github/workflows/exp-critical.yml'
+      - 'experiments/exp-01/runtime-corpus.cjs'
+      - 'experiments/exp-06/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-audit --no-fund newman@6.2.1 postman-runtime@7.39.1 postman-collection@4.5.0
+      - run: node experiments/exp-01/runtime-corpus.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exp-01
+          path: exp-01-result.json
+  vault:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VAULT_TOKEN: synthetic-ci-root
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker run -d --name vault-probe -p 127.0.0.1:8200:8200 -e VAULT_DEV_ROOT_TOKEN_ID="$VAULT_TOKEN" -e VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200 hashicorp/vault:1.18.5
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8200/v1/sys/health && exit 0; sleep 1; done
+          exit 1
+      - run: python3 experiments/exp-06/vault-probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exp-06
+          path: exp-06-result.json
+      - run: docker rm -f vault-probe
+        if: always()
