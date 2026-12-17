@@ -70,8 +70,15 @@ G3:
   artifacts: []
   at_risk: null
 G4:
-  status: PENDING
-  proposal: null
+  status: PROPOSED
+  proposal:
+    result: READY
+    checks:
+    - OKF validator passed; weighted comparison, sensitivity, blueprint and capabilities
+      documented; human selection and empirical validation pending
+    evidence_refs:
+    - design/ideation/postmanrunner-ideation-001/solution-concepts.md
+    recorded_at: '2026-12-17T12:47:08+00:00'
   decision: null
   artifacts: []
   at_risk: null

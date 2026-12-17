@@ -49,13 +49,19 @@ tasks:
     execution_count: 1
     claude_session: null
   T04:
-    status: IN_PROGRESS
+    status: DONE
     execution_id: e8017083ce9a457789ddfe73bb4a21c0
-    evidence: []
+    evidence:
+    - path: tasks/T04/evidence/solution-concepts.md
+      sha256: 1d31b70a1e2626aa2e0f3008d1f12821b0f074c97278f75098b534c9cff5f50f
+      source: design/ideation/postmanrunner-ideation-001/solution-concepts.md
+    - path: tasks/T04/evidence/solution-concepts.md
+      sha256: 1d31b70a1e2626aa2e0f3008d1f12821b0f074c97278f75098b534c9cff5f50f
+      source: design/ideation/postmanrunner-ideation-001/solution-concepts.md
     at_risk: null
-    updated_at: '2026-12-17T12:42:32+00:00'
+    updated_at: '2026-12-17T12:47:08+00:00'
     first_started_at: '2026-12-17T12:42:32+00:00'
-    finished_at: null
+    finished_at: '2026-12-17T12:47:08+00:00'
     execution_count: 1
     claude_session: null
   T05:
@@ -136,5 +142,18 @@ history:
   from: PENDING
   to: IN_PROGRESS
   at: '2026-12-17T12:42:32+00:00'
+  actor: process:solution-ideation
+  reason: null
+- task: T04
+  from: IN_PROGRESS
+  to: IN_REVIEW
+  at: '2026-12-17T12:47:08+00:00'
+  actor: process:solution-ideation
+  reason: Concept synthesis reviewed; C08 recommended provisionally; human selection
+    pending
+- task: T04
+  from: IN_REVIEW
+  to: DONE
+  at: '2026-12-17T12:47:08+00:00'
   actor: process:solution-ideation
   reason: null
