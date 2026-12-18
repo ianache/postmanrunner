@@ -8,6 +8,7 @@ on:
       - '.github/workflows/exp-critical.yml'
       - 'experiments/exp-01/runtime-corpus.cjs'
       - 'experiments/exp-06/**'
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
