@@ -1,0 +1,32 @@
+name: G5 new experimental probes
+on:
+  push:
+    paths:
+      - 'experiments/g5/**'
+      - '.github/workflows/g5-probes.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl==3.1.5 PyYAML==6.0.2
+      - run: node experiments/g5/selection.cjs
+      - run: python experiments/g5/probes.py -v
+      - run: |
+          find g5-results -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          echo "$GITHUB_SHA" > EXPERIMENT_SHA
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g5-probes
+          path: |
+            g5-results/
+            SHA256SUMS
+            EXPERIMENT_SHA
