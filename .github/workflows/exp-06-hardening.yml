@@ -29,6 +29,11 @@ jobs:
           npm ci --ignore-scripts
           npm audit --json > evidence/audit-after.json || true
           cp package-lock.json evidence/
+      - name: Diagnose effective dependency resolution
+        run: |
+          npm ls @faker-js/faker postman-collection postman-runtime --all > evidence/dependency-tree.txt || true
+          cat evidence/dependency-tree.txt
+          node experiments/exp-06/diagnose-faker.cjs
       - name: Adapter unit tests
         run: node --test experiments/exp-06/faker-compat.test.cjs
       - name: Apply reproducible Faker patch
