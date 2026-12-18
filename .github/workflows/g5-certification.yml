@@ -1,0 +1,36 @@
+name: G5 common SHA certification
+on:
+  push:
+    paths:
+      - '.github/workflows/g5-certification.yml'
+      - 'experiments/g5/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  hardening:
+    uses: ./.github/workflows/exp-06-hardening.yml
+  critical:
+    uses: ./.github/workflows/exp-critical.yml
+  integration:
+    uses: ./.github/workflows/exp-06-integration.yml
+  smoke:
+    uses: ./.github/workflows/exp-01-smoke.yml
+  evidence:
+    needs: [hardening, critical, integration, smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: evidence
+      - run: |
+          find evidence -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          printf '%s\n' "$GITHUB_SHA" > CERTIFIED_SHA
+      - uses: actions/upload-artifact@v4
+        with:
+          name: g5-certification
+          path: |
+            SHA256SUMS
+            CERTIFIED_SHA
