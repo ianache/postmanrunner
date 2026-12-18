@@ -2,6 +2,9 @@ name: EXP-06 restricted runtime integration
 on:
   push:
     paths:
+      - '.github/actions/prepare-runtime/**'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/exp-06-integration.yml'
       - 'experiments/exp-06/runtime-vault.cjs'
   workflow_dispatch:
@@ -18,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-audit --no-fund postman-runtime@7.39.1 postman-collection@4.5.0
+      - uses: ./.github/actions/prepare-runtime
       - run: |
           docker run -d --name vault-integration -p 127.0.0.1:8200:8200 -e VAULT_DEV_ROOT_TOKEN_ID="$VAULT_TOKEN" -e VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200 hashicorp/vault:1.18.5
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8200/v1/sys/health && exit 0; sleep 1; done
