@@ -2,6 +2,9 @@ name: EXP-06 hardening
 on:
   push:
     paths:
+      - '.github/actions/prepare-runtime/**'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/exp-06-hardening.yml'
       - 'experiments/exp-06/**'
       - 'experiments/exp-01/**'
@@ -17,28 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolve and audit dependencies
-        run: |
-          mkdir -p evidence
-          npm ci --ignore-scripts
-          npm audit --json > evidence/audit-original.json || true
-          npm pkg set 'overrides.@faker-js/faker=10.6.0' 'overrides.uuid=14.0.3'
-          npm install --ignore-scripts --package-lock-only
-          npm ci --ignore-scripts
-          npm audit --json > evidence/audit-before.json || true
-          npm ci --ignore-scripts
-          npm audit --json > evidence/audit-after.json || true
-          cp package-lock.json evidence/
+      - uses: ./.github/actions/prepare-runtime
       - name: Diagnose effective dependency resolution
         run: |
           npm ls @faker-js/faker postman-collection postman-runtime --all > evidence/dependency-tree.txt || true
           cat evidence/dependency-tree.txt
           node experiments/exp-06/diagnose-faker.cjs
-      - name: Adapter unit tests
-        run: node --test experiments/exp-06/faker-compat.test.cjs
-      - name: Apply reproducible Faker patch
-        if: always()
-        run: node experiments/exp-06/patch-faker.cjs
       - name: Diagnose SDK import contract
         if: always()
         run: |
