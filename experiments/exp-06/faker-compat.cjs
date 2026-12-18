@@ -1,16 +1,22 @@
-const Module=require('node:module');
-const original=Module._load;
-const aliases={address:'location',name:'person',datatype:'number',random:'string'};
-const methods={number:'int',float:'float',uuid:'uuid',alphaNumeric:'alphanumeric',hexaDecimal:'hexadecimal',zipCode:'zipCode',streetName:'street',jobArea:'jobArea',jobType:'jobType',jobDescriptor:'jobDescriptor'};
-const cache=new WeakMap();
-function adapt(faker){if(cache.has(faker))return cache.get(faker);
-const proxy=new Proxy(faker,{get(target,key){if(typeof key!=='string')return Reflect.get(target,key);
-const direct=Reflect.get(target,key);const modern=target[aliases[key]];
-if(!modern)return typeof direct==='function'?direct.bind(target):direct;
-return new Proxy(direct||modern,{get(ns,m){if(key==='datatype'&&m==='boolean')return target.datatype.boolean.bind(target.datatype);
-if(key==='datatype'&&m==='uuid')return target.string.uuid.bind(target.string);
-if(key==='random'&&m==='word')return target.word.sample.bind(target.word);
-if(key==='random'&&m==='words')return target.lorem.words.bind(target.lorem);
-const owner=typeof ns[m]==='function'?ns:modern;const fn=owner[m]||modern[methods[m]];return typeof fn==='function'?fn.bind(owner):fn;}});}});
-cache.set(faker,proxy);return proxy;}
-Module._load=function(request,parent,isMain){const result=original.apply(this,arguments);if(!['@faker-js/faker','@faker-js/faker/locale/en'].includes(request)||!parent?.filename.includes('postman-collection'))return result;const adapted=adapt(result.fakerEN||result.faker||result.default||result);return new Proxy(result,{get(target,key){if(key==='faker'||key==='fakerEN'||key==='default')return adapted;if(key in adapted)return adapted[key];return Reflect.get(target,key);}});};
+'use strict';
+const aliases={address:'location',name:'person',company:'company',datatype:'number',random:'string'};
+const redirects={
+ 'address.streetName':'location.street','address.streetAddress':'location.streetAddress','address.cityName':'location.city','address.countryCode':'location.countryCode',
+ 'name.findName':'person.fullName','name.gender':'person.sex','name.title':'person.jobTitle',
+ 'datatype.number':'number.int','datatype.float':'number.float','datatype.uuid':'string.uuid','datatype.boolean':'datatype.boolean','datatype.hexaDecimal':'string.hexadecimal',
+ 'random.number':'number.int','random.uuid':'string.uuid','random.word':'word.sample','random.words':'lorem.words','random.alphaNumeric':'string.alphanumeric','random.alpha':'string.alpha','random.arrayElement':'helpers.arrayElement',
+ 'company.companyName':'company.name','company.companySuffix':'company.suffix','internet.userName':'internet.username','internet.color':'color.rgb','image.imageUrl':'image.url','image.avatar':'image.avatar','finance.amount':'finance.amount'
+};
+function facade(faker, inventory){
+ const out={};
+ for(const key of inventory){
+  const [ns,method]=key.split('.');
+  const target=redirects[key]||((aliases[ns]||ns)+'.'+method);
+  const [group,fn]=target.split('.');
+  const owner=faker[group];
+  if(typeof owner?.[fn]!=='function')throw new Error('Unmapped Faker method: '+key+' -> '+target);
+  (out[ns]??={})[method]=owner[fn].bind(owner);
+ }
+ return out;
+}
+module.exports={facade};
