@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {createRequire}=require('node:module');
+const {facade}=require('./faker-compat.cjs');
+const pkg=require.resolve('postman-collection/package.json');
+assert.equal(require(pkg).version,'5.3.1');
+const file=path.join(path.dirname(pkg),'lib/superstring/dynamic-variables.js');
+const source=fs.readFileSync(file,'utf8');
+const inventory=[...new Set([...source.matchAll(/\bfaker\.([\w]+\.[\w]+)/g)].map(m=>m[1]))].sort();
+assert.ok(inventory.length>20);
+fs.mkdirSync('evidence',{recursive:true});
+fs.writeFileSync('evidence/faker-inventory.json',JSON.stringify({inventory,sourceSha256:crypto.createHash('sha256').update(source).digest('hex')},null,2));
+const sdkRequire=createRequire(pkg);
+const {fakerEN}=sdkRequire('@faker-js/faker/locale/en');
+const missing=[];
+for(const key of inventory){try{facade(fakerEN,[key]);}catch(e){missing.push(e.message);}}
+assert.deepEqual(missing,[]);
+const needle="require('@faker-js/faker/locale/en')";
+assert.equal(source.split(needle).length,2);
+const relative=path.relative(path.dirname(file),require.resolve('./faker-compat.cjs')).split(path.sep).join('/');
+const replacement="require("+JSON.stringify(relative)+").facade(require('@faker-js/faker/locale/en').fakerEN,"+JSON.stringify(inventory)+")";
+fs.writeFileSync(file,source.replace(needle,replacement));
