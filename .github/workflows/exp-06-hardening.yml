@@ -7,7 +7,7 @@ on:
       - 'experiments/exp-01/**'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   hardening:
     runs-on: ubuntu-latest
@@ -29,32 +29,31 @@ jobs:
           npm ci --ignore-scripts
           npm audit --json > evidence/audit-after.json || true
           cp package-lock.json evidence/
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add package.json package-lock.json
-          git diff --cached --quiet || (git commit -m 'chore: lock audited experiment dependencies' && git push)
       - name: Adapter unit tests
-        run: node -r ./experiments/exp-06/faker-compat.cjs --test experiments/exp-06/faker-compat.test.cjs
+        run: node --test experiments/exp-06/faker-compat.test.cjs
+      - name: Apply reproducible Faker patch
+        if: always()
+        run: node experiments/exp-06/patch-faker.cjs
       - name: Diagnose SDK import contract
         if: always()
         run: |
           node -e "const fs=require('fs');const p=require.resolve('postman-collection/package.json');const s=fs.readFileSync(require('path').join(require('path').dirname(p),'lib/superstring/dynamic-variables.js'),'utf8');console.log(s.split('\\n').slice(0,25).join('\\n'));"
-          node -r ./experiments/exp-06/faker-compat.cjs -e "require('postman-collection'); console.log('SDK load PASS')"
+          node -e "require('postman-collection'); console.log('SDK load PASS')"
       - name: Dynamic variable coverage
         if: always()
         run: |
-          node -r ./experiments/exp-06/faker-compat.cjs experiments/exp-06/dynamic-variables.cjs
+          node experiments/exp-06/dynamic-variables.cjs
           cp dynamic-variables-result.json evidence/
       - name: Isolation probe
         if: always()
         run: |
           mkdir -p evidence
-          docker run --rm --user "$(id -u):$(id -g)" --network none --cap-drop ALL --security-opt no-new-privileges -v "$PWD:/work:ro" -v "$PWD/evidence:/evidence" -w /work node:22-bookworm-slim node -r ./experiments/exp-06/faker-compat.cjs experiments/exp-06/network-isolation.cjs
+          docker run --rm --user "$(id -u):$(id -g)" --network none --cap-drop ALL --security-opt no-new-privileges -v "$PWD:/work:ro" -v "$PWD/evidence:/evidence" -w /work node:22-bookworm-slim node experiments/exp-06/network-isolation.cjs
       - name: Runtime regression corpus
         if: always()
         run: |
           npm install --prefix /tmp/newman-baseline --no-save --ignore-scripts newman@6.2.1
-          NODE_PATH=/tmp/newman-baseline/node_modules node -r ./experiments/exp-06/faker-compat.cjs experiments/exp-01/runtime-corpus.cjs
+          NODE_PATH=/tmp/newman-baseline/node_modules node experiments/exp-01/runtime-corpus.cjs
           cp exp-01-result.json evidence/
       - name: Vault TLS verification
         if: always()
