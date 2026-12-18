@@ -18,6 +18,7 @@ jobs:
       - run: pip install openpyxl==3.1.5 PyYAML==6.0.2
       - run: node experiments/g5/selection.cjs
       - run: python experiments/g5/probes.py -v
+      - run: python -I experiments/g5/datapool-negative.py -v
       - run: |
           find g5-results -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum -c SHA256SUMS

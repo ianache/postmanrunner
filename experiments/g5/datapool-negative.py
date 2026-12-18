@@ -1,3 +1,4 @@
+import contextlib
 import csv
 import io
 import json
@@ -53,9 +54,28 @@ class NegativeCorpus(unittest.TestCase):
         for text in ["[]","{}","- id: x\n  name: a","- id: 1\n  name: null"]:
             with self.subTest(text=text),self.assertRaises(ValueError):normalize(yaml.safe_load(text))
     def test_sql(self):
-        with sqlite3.connect(":memory:") as db:
+        with contextlib.closing(sqlite3.connect(":memory:")) as db:
             db.execute("create table data(id integer,name text)")
             db.execute("pragma query_only=on")
             for statement in ["insert into data values(1,'a')","delete from data","drop table data","select missing from data"]:
                 with self.subTest(statement=statement),self.assertRaises(sqlite3.OperationalError):db.execute(statement)
+EXPECTED=[{"id":1,"name":"a"},{"id":2,"name":"b"}]
+
+class PositiveCorpus(unittest.TestCase):
+    def test_csv(self):
+        self.assertEqual(read_csv("id,name\n1,a\n2,b\n"),EXPECTED)
+    def test_excel(self):
+        self.assertEqual(read_excel(workbook([["id","name"],[1,"a"],[2,"b"]])),EXPECTED)
+    def test_json(self):
+        self.assertEqual(normalize(json.loads('[{"id":1,"name":"a"},{"id":"2","name":"b"}]')),EXPECTED)
+    def test_yaml(self):
+        self.assertEqual(normalize(yaml.safe_load("- id: 1\n  name: a\n- id: 2\n  name: b\n")),EXPECTED)
+    def test_sql_select_is_allowed(self):
+        with contextlib.closing(sqlite3.connect(":memory:")) as db:
+            db.execute("create table data(id integer,name text)")
+            db.execute("insert into data values(1,'a'),(2,'b')")
+            db.execute("pragma query_only=on")
+            rows=db.execute("select id,name from data order by id").fetchall()
+            self.assertEqual(normalize([{"id":r[0],"name":r[1]} for r in rows]),EXPECTED)
+
 if __name__=="__main__":unittest.main(verbosity=2)
