@@ -8,6 +8,7 @@ on:
       - '.github/workflows/exp-06-hardening.yml'
       - 'experiments/exp-06/**'
       - 'experiments/exp-01/**'
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
