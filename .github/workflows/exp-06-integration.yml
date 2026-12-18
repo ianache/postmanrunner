@@ -7,6 +7,7 @@ on:
       - 'package-lock.json'
       - '.github/workflows/exp-06-integration.yml'
       - 'experiments/exp-06/runtime-vault.cjs'
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
