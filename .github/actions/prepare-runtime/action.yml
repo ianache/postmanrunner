@@ -1,0 +1,14 @@
+name: Prepare secure runtime
+description: Install locked candidate, audit, test and patch SDK
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        mkdir -p evidence
+        npm ci --ignore-scripts
+        npm audit --json > evidence/audit-after.json
+        cp package-lock.json evidence/
+        node --test experiments/exp-06/faker-compat.test.cjs
+        node experiments/exp-06/patch-faker.cjs
+        node -e "require('postman-collection'); require('postman-runtime')"
