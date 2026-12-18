@@ -11,12 +11,12 @@ assert.ok(inventory.length>20);
 fs.mkdirSync('evidence',{recursive:true});
 fs.writeFileSync('evidence/faker-inventory.json',JSON.stringify({inventory,sourceSha256:crypto.createHash('sha256').update(source).digest('hex')},null,2));
 const sdkRequire=createRequire(pkg);
-const {fakerEN}=sdkRequire('@faker-js/faker/locale/en');
+const {faker}=sdkRequire('@faker-js/faker/locale/en');
 const missing=[];
-for(const key of inventory){try{facade(fakerEN,[key]);}catch(e){missing.push(e.message);}}
+for(const key of inventory){try{facade(faker,[key]);}catch(e){missing.push(e.message);}}
 assert.deepEqual(missing,[]);
 const needle="require('@faker-js/faker/locale/en')";
 assert.equal(source.split(needle).length,2);
 const relative=path.relative(path.dirname(file),require.resolve('./faker-compat.cjs')).split(path.sep).join('/');
-const replacement="require("+JSON.stringify(relative)+").facade(require('@faker-js/faker/locale/en').fakerEN,"+JSON.stringify(inventory)+")";
+const replacement="require("+JSON.stringify(relative)+").facade(require('@faker-js/faker/locale/en').faker,"+JSON.stringify(inventory)+")";
 fs.writeFileSync(file,source.replace(needle,replacement));
