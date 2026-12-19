@@ -1,0 +1,44 @@
+{
+  "environment": "dev",
+  "dataset": "falla",
+  "group": "smoke",
+  "requests": [
+    {
+      "name": "Registrar pelicula",
+      "status": 400,
+      "error": null
+    },
+    {
+      "name": "Listar peliculas",
+      "status": 200,
+      "error": null
+    }
+  ],
+  "assertions": [
+    {
+      "name": "registro devuelve 201",
+      "passed": false,
+      "error": "expected response to have status code 201 but got 400"
+    },
+    {
+      "name": "ambiente correcto",
+      "passed": false,
+      "error": "expected undefined to deeply equal 'dev'"
+    },
+    {
+      "name": "lista devuelve 200",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "pelicula registrada",
+      "passed": false,
+      "error": "expected false to deeply equal true"
+    }
+  ],
+  "failures": [
+    "expected response to have status code 201 but got 400",
+    "expected undefined to deeply equal 'dev'",
+    "expected false to deeply equal true"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "environment": "dev",
+  "dataset": "normal",
+  "group": "smoke",
+  "requests": [
+    {
+      "name": "Registrar pelicula",
+      "status": 201,
+      "error": null
+    },
+    {
+      "name": "Listar peliculas",
+      "status": 200,
+      "error": null
+    }
+  ],
+  "assertions": [
+    {
+      "name": "registro devuelve 201",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "ambiente correcto",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "lista devuelve 200",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "pelicula registrada",
+      "passed": true,
+      "error": null
+    }
+  ],
+  "failures": []
+}
