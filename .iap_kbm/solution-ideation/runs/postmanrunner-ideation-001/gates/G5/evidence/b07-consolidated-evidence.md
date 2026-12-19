@@ -25,7 +25,7 @@ Evidencia de log verificada: `B01 selection checks passed: 33 groups`; `Ran 10 t
 
 ## 3. Artefactos y digests
 
-Los digests SHA-256 son **los que reporta GitHub en metadatos**. **No están recalculados de forma independiente**: el host de descarga de artefactos está bloqueado en la sesión, así que la verificación independiente sigue pendiente.
+Los digests SHA-256 son **los que GitHub guardó al subir cada artefacto**. Los **recalculó de forma independiente** el workflow `G5 artifact digest verification` (runs de verificación `50483636624`, `50483638696` y `50483640822`): descargó cada zip dentro de GitHub, recalculó su SHA-256 y lo comparó con el digest guardado. **8 de 8 coinciden** (sin `MISMATCH`).
 
 | Run | Artefacto | ID | Tamaño (B) | SHA-256 (reportado por GitHub) |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ Los digests SHA-256 son **los que reporta GitHub en metadatos**. **No están rec
 | integrated | g5-integrated | 17299402709 | 5929 | 7dd859dbfb8aa70b66e3419d58bdd80826008090d14891d2cc2e0b6bb51fa4e3 |
 | probes | g5-probes | 17299721424 | 6942 | 3cb9dc2340804d920bfa3a26c65da4b578481b31236f502809449ea876e67a5e |
 
-**Limitación conocida del workflow de certificación:** el job `evidence` ejecuta `sha256sum -c` sobre los artefactos que acaba de descargar y genera el manifiesto en el mismo job. Eso comprueba consistencia interna, no integridad frente a una referencia independiente.
+**Limitación del workflow de certificación:** el job `evidence` comprueba consistencia interna, no integridad frente a una referencia independiente. La verificación independiente es la del workflow de digests, descrita arriba.
 
 ## 4. Resultados por experimento
 
