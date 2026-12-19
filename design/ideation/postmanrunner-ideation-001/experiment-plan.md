@@ -4,7 +4,7 @@ ideation_stage: experiment
 id: PSR-SOL-005
 title: "Plan experimental — Postman Runner"
 description: "Protocolo de validación falsable del concepto C08."
-version: "0.1.0"
+version: "0.1.1"
 status: draft
 owner: team:engineering
 classification: public
@@ -34,12 +34,12 @@ C08 seleccionado en G4. Greenfield. Este plan propone pruebas, no resultados. Ba
 | Factibilidad | Runtime preserva semántica | Crítico | EXP-01 |
 | Factibilidad | Secretos no se filtran | Crítico | EXP-06 |
 | Factibilidad | Selección y datos deterministas | Alto | EXP-02/04/05/07 |
-| Viabilidad | Ahorro supera coste de integración | Alto | EXP-03/09 |
-| Deseabilidad | QA y DevOps prefieren flujo reutilizable | Alto | EXP-09 |
+| Viabilidad | Ahorro supera coste de integración; costo de adopción aún no medido | Alto | EXP-03 (rendimiento sintético); adopción fuera del alcance de EXP-09 |
+| Deseabilidad | Preferencia y usabilidad por rol no medidas; hipótesis pendiente | Alto | Fuera del alcance del EXP-09 de operador único |
 | Factibilidad | Reportes correlacionables | Medio | EXP-08 |
 
 ## Protocolos
-Todos los experimentos tienen estado not-tested. Los tamaños son propuestas de exploración, no muestras representativas estadísticas.
+El estado de ejecución se registra en las evidencias de G5, no en esta tabla de protocolos. Los tamaños son propuestas de exploración, no muestras estadísticamente representativas.
 | ID | Hipótesis y procedimiento | Muestra y umbral | Evidencia |
 |---|---|---|---|
 | EXP-01 P0 | Comparar Newman y Runtime candidato sobre servidor HTTP local; cubrir scripts, auth, variables, cookies, errores y control de flujo | 20 casos distintos para detectar divergencias; M06 >=95% paridad, investigar cada diferencia; ninguna divergencia crítica | resultados pareados y versiones |
@@ -50,10 +50,10 @@ Todos los experimentos tienen estado not-tested. Los tamaños son propuestas de 
 | EXP-06 P0 | Vault KV v2 local con credenciales sintéticas, permisos por ambiente; comprobar errores, logs, reportes, plan, stdout/stderr y exfiltración por scripts | 12 escenarios incluyendo acceso denegado, token expirado, secreto ausente, codificación y egress; M04 cero canarios detectados fuera del destino autorizado; fallo cerrado | informe redaccionado, nunca valores |
 | EXP-07 P1 | Ejecutar mismo caso con env=dev,qa,pre; resolver vault:secret/${env}/microservicio1/client_secret; probar variable ausente e intento de escape de ruta | 3 ambientes y 3 casos negativos; M05 cero cambios a colección y ruta correcta, negativos rechazados | hashes y referencias no sensibles |
 | EXP-08 P2 | Emitir eventos sanitizados y transformar JSON/JUnit/Allure; validar esquemas y correlación | 6 casos x 3 iteraciones incluyendo fallo y teardown; M07 100% correlación run/case/iteration y estados coherentes | reportes sintéticos |
-| EXP-09 P2 | Comparar flujo actual y prototipo con QA, Dev y DevOps voluntarios; medir tiempo, errores y esfuerzo de mantenimiento | 2 participantes por rol como piloto cualitativo; propuesta >=4/6 prefieren prototipo y mediana de preparación menor; registrar horas de construcción y mantenimiento estimado | notas anonimizadas y mediciones |
+| EXP-09 P2 | Comparar Newman y C08 con un operador, los mismos fixtures, ambientes y estado inicial | Equivalencia funcional de los cuatro escenarios sintéticos, reproducibilidad con entrada fija y trazabilidad por intento. Tiempos solo descriptivos. No se mide usabilidad por rol, preferencia ni costo de adopción | JSON originales, hashes y observaciones por intento; [protocolo revisado](https://github.com/ianache/postmanrunner/pull/14) |
 
 ## Ética, seguridad y ejecución
 No usar secretos reales, PII ni endpoints de producción. Consentimiento para entrevistas; no publicar identidad. Vault dev solo en entorno aislado, nunca producción. SQL con permisos mínimos y consultas autorizadas. Restringir egress de scripts; si no es posible, marcar brecha crítica. Ejecutar P0 primero, luego P1, P2. Registrar resultados PASS/FAIL/INCONCLUSIVE con evidencia, fecha y SHA; no convertir ausencia de evidencia en PASS. Comparar C01 como fallback si C08 falla paridad o coste.
 
 ## Decision log
-EXP-01 a EXP-09: not-tested; resultados vacíos. Persevere si P0 cumple y restantes alcanzan umbrales o riesgos explícitamente aceptados; pivot si paridad, seguridad o coste exigen reducir alcance o cambiar motor; stop si no existe mitigación viable de seguridad. No aprobar adopción productiva por una PoC. G5 requiere revisión humana; si se difiere ejecución, declarar brechas y mantener outcome CONDITIONAL hasta decisión de gobierno compatible con el core.
+La línea base de diseño registró EXP-01 a EXP-09 como `not-tested`; consultar las evidencias de G5 para resultados posteriores. El [PR #14](https://github.com/ianache/postmanrunner/pull/14) sustituyó el diseño de seis participantes por un operador para la comparación funcional de EXP-09; la validación de adopción no se considera realizada. Persevere si P0 cumple y restantes alcanzan umbrales o riesgos explícitamente aceptados; pivot si paridad, seguridad o coste exigen reducir alcance o cambiar motor; stop si no existe mitigación viable de seguridad. No aprobar adopción productiva por una PoC. G5 requiere revisión humana; si se difiere ejecución, declarar brechas y mantener outcome CONDITIONAL hasta decisión de gobierno compatible con el core.

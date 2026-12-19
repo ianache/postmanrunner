@@ -54,7 +54,7 @@ Escala: **PASS** = aserción de CI verde con alcance declarado; **PENDIENTE** = 
 | EXP-06 | Vault (hardening / integración) | Sin cambio en esta consolidación | Se mantiene la evidencia previa; no se reclama nada nuevo. |
 | EXP-07 | B05 Vault por contexto | PASS (alcance limitado) | Aislamiento y escaneo de exposición en un único Vault dev sintético; no hay servidores DEV, QA y PRE separados; sin expiración ni TLS. |
 | EXP-08 | B06 reportes y teardown | PASS (estructural) | Teardown confirmado por caso y correlación JUnit ↔ Allure; sin validación del esquema oficial de Allure. |
-| EXP-09 | B08 validación humana | **PENDIENTE** | Protocolo publicado; sin participantes ni resultados. No se declara ejecutado. |
+| EXP-09 | B08, comparación funcional de operador único | Equivalencia funcional observada, alcance sintético | [Ejecución local reportada en PR #13](exp09-single-operator-reconciliation.md); corroboración automatizada separada. Repeticiones locales C08 no distinguibles solo por el JSON; adopción no medida. |
 
 ## 5. Matriz de trazabilidad
 
@@ -66,8 +66,8 @@ Escala: **PASS** = aserción de CI verde con alcance declarado; **PENDIENTE** = 
 | B04 | EXP-05 | integrated / integrated | g5-integrated | PASS (alcance limitado) |
 | B05 | EXP-07 | integrated / integrated | g5-integrated, b05-exposure-scan | PASS (alcance limitado) |
 | B06 | EXP-08 | integrated / integrated + correlación | g5-integrated | PASS (estructural) |
-| B07 | — | este documento | — | Parcial: digests sin verificar de forma independiente |
-| B08 | EXP-09 | — | — | PENDIENTE |
+| B07 | — | este documento | — | Digests 8/8 verificados por el workflow independiente del §3; alcance limitado a ese SHA |
+| B08 | EXP-09 | Operador único reportado; corroboración automatizada separada | [Conciliación EXP-09](exp09-single-operator-reconciliation.md) | Equivalencia funcional observada; adopción no medida |
 
 ## 6. Brechas resueltas y pendientes
 
@@ -78,8 +78,8 @@ Escala: **PASS** = aserción de CI verde con alcance declarado; **PENDIENTE** = 
 - B04: ejecutar la aleatorización real de Postman Runtime, si se requiere como criterio.
 - B05: servidores DEV, QA y PRE separados, expiración de secretos y TLS.
 - B06: validación contra el esquema oficial de Allure.
-- B07: verificación independiente de SHA-256 de los artefactos desde una descarga permitida.
-- B08 / EXP-09: seis participantes (dos QA, dos Developers, dos DevOps) y resultados humanos reales.
+- B07: integridad de los ZIP del SHA de §1 verificada en §3; no extrapolar el resultado a otro SHA.
+- B08 / EXP-09: no se requiere repetir la comparación funcional completa; la trazabilidad independiente de ambas invocaciones originales de C08 no se demuestra con los JSON idénticos. Usabilidad por rol y costo de adopción quedan sin medir.
 
 ## 7. Riesgos residuales
 
@@ -92,6 +92,6 @@ Escala: **PASS** = aserción de CI verde con alcance declarado; **PENDIENTE** = 
 
 ## 8. Decisión técnica propuesta
 
-Mantener G5 en **CONDITIONAL**. La evidencia de CI sustenta el alcance declarado de B01, B03, B04, B05 y B06 en el SHA `3f8cb72`, pero no cierra B02, B07 ni B08/EXP-09.
+Mantener G5 en **CONDITIONAL**. La evidencia de CI sustenta el alcance declarado de B01, B03, B04, B05 y B06 en el SHA `3f8cb72`, pero no cierra los riesgos de B02 ni sustituye la revisión de criterios P0 de EXP-06 y el alcance de B08/EXP-09.
 
-No se propone promover G5 ni iniciar G6. La aprobación corresponde a una persona, y EXP-09 debe ejecutarse antes de cualquier revisión de certificación completa.
+No se propone promover G5 ni iniciar G6. La aprobación corresponde a una persona. EXP-09 se ejecutó con el alcance del protocolo revisado; la equivalencia funcional observada no autoriza una conclusión sobre adopción ni cambia el estado de G5.
