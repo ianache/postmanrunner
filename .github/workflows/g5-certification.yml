@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - '.github/workflows/g5-certification.yml'
+      - '.github/workflows/g5-integrated.yml'
+      - '.github/workflows/g5-probes.yml'
       - 'experiments/g5/**'
   workflow_dispatch:
 permissions:
@@ -17,14 +19,24 @@ jobs:
     uses: ./.github/workflows/exp-06-integration.yml
   smoke:
     uses: ./.github/workflows/exp-01-smoke.yml
+  probes:
+    uses: ./.github/workflows/g5-probes.yml
+  integrated:
+    uses: ./.github/workflows/g5-integrated.yml
   evidence:
-    needs: [hardening, critical, integration, smoke]
+    needs: [hardening, critical, integration, smoke, probes, integrated]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: evidence
       - run: |
+          test -f evidence/g5-integrated/report-validation.json
+          test -f evidence/g5-integrated/exp03.json
+          test -f evidence/g5-probes/EXPERIMENT_SHA
+          test "$(cat evidence/g5-probes/EXPERIMENT_SHA)" = "$GITHUB_SHA"
+          python3 experiments/g5/certify-evidence.py
           find evidence -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum -c SHA256SUMS
           printf '%s\n' "$GITHUB_SHA" > CERTIFIED_SHA
@@ -34,3 +46,4 @@ jobs:
           path: |
             SHA256SUMS
             CERTIFIED_SHA
+            evidence-manifest.json

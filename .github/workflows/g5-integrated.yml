@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'experiments/g5/runtime-integrated.cjs'
+      - 'experiments/g5/validate-reporting.py'
       - '.github/workflows/g5-integrated.yml'
       - '.github/actions/prepare-runtime/**'
       - 'package.json'
@@ -12,6 +13,13 @@ on:
       bench_base:
         description: 'Remote benchmark base URL (empty = separate local process)'
         required: false
+        default: ''
+  workflow_call:
+    inputs:
+      bench_base:
+        description: 'Optional remote benchmark base URL; empty uses the separate local process'
+        required: false
+        type: string
         default: ''
 permissions:
   contents: read
@@ -46,28 +54,20 @@ jobs:
       - name: Stop benchmark target
         if: always()
         run: kill "$(cat bench-target.pid)" 2>/dev/null || true
-      - name: Validate JUnit and Allure correlation
+      - name: Validate report correlation
+        run: python3 experiments/g5/validate-reporting.py g5-integrated
+      - name: Validate JUnit with independent consumer
         run: |
-          python3 - <<'PY'
-          import glob, json, xml.etree.ElementTree as ET
-          root = ET.parse('g5-integrated/junit.xml').getroot()
-          cases = root.findall('testcase')
-          names = [c.get('name') for c in cases]
-          failed = [c for c in cases if c.find('failure') is not None]
-          assert root.get('tests') == str(len(cases)) == '18', 'junit test count'
-          assert root.get('failures') == str(len(failed)) == '3', 'junit failure count'
-          results = {}
-          for f in glob.glob('g5-integrated/*-result.json'):
-              r = json.load(open(f))
-              results[r['name']] = r
-          assert len(results) == 18 and set(results) == set(names), 'allure/junit correlation'
-          for name, r in results.items():
-              assert r['status'] in ('passed', 'failed'), name
-              assert r['stage'] == 'finished', name
-              assert r['uuid'] == r['name'] == name, name
-              assert r['stop'] >= r['start'], name
-          print('junit and allure correlated across 18 cases')
-          PY
+          python3 -m venv .junit-venv
+          .junit-venv/bin/pip install junitparser==3.2.0
+          .junit-venv/bin/python experiments/g5/validate-junit-consumer.py g5-integrated
+      - name: Generate Allure HTML
+        run: |
+          mkdir -p allure-input
+          cp g5-integrated/*-result.json allure-input/
+          npx --yes --package=allure-commandline@2.34.1 allure generate allure-input --clean -o g5-integrated/allure-report
+          test -s g5-integrated/allure-report/index.html
+          python3 -c 'import json; s=json.load(open("g5-integrated/allure-report/widgets/summary.json"))["statistic"]; assert (s["total"],s["passed"],s["failed"]) == (18,15,3), s'
       - name: Stop Vault
         if: always()
         run: docker rm -f vault-g5
