@@ -33,6 +33,11 @@ jobs:
         run: node experiments/g5/runtime-integrated.cjs
       - name: Validate report correlation
         run: python3 experiments/g5/validate-reporting.py g5-integrated
+      - name: Validate JUnit with independent consumer
+        run: |
+          python3 -m venv .junit-venv
+          .junit-venv/bin/pip install junitparser==3.2.0
+          .junit-venv/bin/python experiments/g5/validate-junit-consumer.py g5-integrated
       - name: Generate Allure HTML
         run: |
           mkdir -p allure-input
