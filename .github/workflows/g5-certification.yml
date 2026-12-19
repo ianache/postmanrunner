@@ -17,14 +17,22 @@ jobs:
     uses: ./.github/workflows/exp-06-integration.yml
   smoke:
     uses: ./.github/workflows/exp-01-smoke.yml
+  probes:
+    uses: ./.github/workflows/g5-probes.yml
+  integrated:
+    uses: ./.github/workflows/g5-integrated.yml
   evidence:
-    needs: [hardening, critical, integration, smoke]
+    needs: [hardening, critical, integration, smoke, probes, integrated]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: evidence
       - run: |
+          test -f evidence/g5-integrated/report-validation.json
+          test -f evidence/g5-integrated/exp03.json
+          test -f evidence/g5-probes/EXPERIMENT_SHA
+          test "$(cat evidence/g5-probes/EXPERIMENT_SHA)" = "$GITHUB_SHA"
           find evidence -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum -c SHA256SUMS
           printf '%s\n' "$GITHUB_SHA" > CERTIFIED_SHA
