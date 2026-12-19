@@ -33,6 +33,10 @@ jobs:
         run: node experiments/g5/runtime-integrated.cjs
       - name: Validate report correlation
         run: python3 experiments/g5/validate-reporting.py g5-integrated
+      - name: Generate Allure HTML
+        run: |
+          npx --yes --package=allure-commandline@2.34.1 allure generate g5-integrated --clean -o g5-integrated/allure-report
+          test -s g5-integrated/allure-report/index.html
       - name: Stop Vault
         if: always()
         run: docker rm -f vault-g5
