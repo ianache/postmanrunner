@@ -1,0 +1,23 @@
+{
+  "certified_code_sha": "3f8cb724d01b96767698fe60db79c9520210fd10",
+  "trigger": "workflow_dispatch on main for all three G5 workflows",
+  "hash_status": "GitHub-reported digests; not independently recomputed (artifact host blocked in session)",
+  "runs": [
+    {"workflow": "G5 common SHA certification", "run_id": 50462684821, "conclusion": "success",
+     "jobs": {"integration": 155705673047, "smoke": 155705673157, "critical_vault": 155705673271, "critical_runtime": 155705673309, "hardening": 155705673315, "evidence": 155705859148}},
+    {"workflow": "G5 integrated runtime probe", "run_id": 50462686506, "conclusion": "success",
+     "jobs": {"integrated": 155705678320}},
+    {"workflow": "G5 new experimental probes", "run_id": 50462688257, "conclusion": "success",
+     "jobs": {"probes": 155705684389}}
+  ],
+  "artifacts": [
+    {"name": "exp-01", "id": 17299127520, "size": 414, "digest": "sha256:d6cd08f9e49d0b615f664d53d2f155175d5c8b7e239b2faa3a08269cc73641ba"},
+    {"name": "runtime-smoke-result", "id": 17299388233, "size": 320, "digest": "sha256:5001b502676af6923f49b205415fb9fdedc27b0ffbfcfae7539bcfd7c19ee06a"},
+    {"name": "exp-06-runtime", "id": 17299412664, "size": 311, "digest": "sha256:7d8aa2596df30dccb18572302b573beed6194d975bf906118ad9e48eb3654bb4"},
+    {"name": "exp-06", "id": 17299801638, "size": 250, "digest": "sha256:8663c78823a8b02b1683e9def19ba30ced877678134e25883478d3e4865d7aa0"},
+    {"name": "hardening-evidence", "id": 17299402686, "size": 16877, "digest": "sha256:12371f91b16043cc2e67a59ec7579b6f91ddfc0f9cfcbdbddffac9452a5cf3f1"},
+    {"name": "g5-certification", "id": 17299762253, "size": 933, "digest": "sha256:285744b897a610ba4e5cbe9b92f83f6983323fa18ee3092c3b6f43bdc764beb2"},
+    {"name": "g5-integrated", "id": 17299402709, "size": 5929, "digest": "sha256:7dd859dbfb8aa70b66e3419d58bdd80826008090d14891d2cc2e0b6bb51fa4e3"},
+    {"name": "g5-probes", "id": 17299721424, "size": 6942, "digest": "sha256:3cb9dc2340804d920bfa3a26c65da4b578481b31236f502809449ea876e67a5e"}
+  ]
+}

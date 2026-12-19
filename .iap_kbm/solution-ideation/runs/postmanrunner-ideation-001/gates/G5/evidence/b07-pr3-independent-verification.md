@@ -1,0 +1,9 @@
+# G5 / B07 — Verificación independiente del PR #3
+
+- Candidato: [PR #3](https://github.com/ianache/postmanrunner/pull/3), SHA `262ff78a21345894375d931011de2fd0a5148a66`, aún no integrado en main al revisar.
+- [Common SHA Certification](https://github.com/ianache/postmanrunner/actions/runs/50436307057): 8/8 jobs exitosos. Job integrado: 155621673552; job de evidencia: 155621922782.
+- Se descargaron y cotejaron los ocho ZIP contra los SHA-256 de GitHub. Los 65 archivos enumerados en el manifiesto coincidieron con sus huellas. El manifiesto declara el mismo SHA del candidato.
+- Manifiesto: [artefacto 17288492622](https://github.com/ianache/postmanrunner/actions/runs/50436307057/artifacts/17288492622), SHA-256 `e8467390da966c33902fd1b8eb81155d35994cc00bae26433e16e36bc283f8b1`.
+- Corpus integrado: [artefacto 17288937115](https://github.com/ianache/postmanrunner/actions/runs/50436307057/artifacts/17288937115), SHA-256 `84e5f3f6a0ea822de9f8f85b71eeb1f355fdf1a84da302332fa47cd3b9cf829c`. El reporte de CI registra 18 correlaciones y cinco controles negativos. Se generó Allure 2.36.0 localmente desde los JSON nativos, sin importar JUnit en la misma carpeta. Allure, JUnit y eventos coinciden por ID: 15 éxitos y tres fallos esperados; los eventos registran 18 teardowns. Esto no acredita teardown ante una excepción del motor ni renderizado de Allure en CI.
+- EXP-01: 20/20. EXP-03: reducción mediana del 36,73% en el benchmark sintético. EXP-06: 12/12 en la prueba aislada de Vault y 6/6 en la integración Runtime; auditoría 0 en el lock auditado. Aislamiento y TLS se comprobaron en pruebas separadas; no implican certificación de producción ni cobertura de todos los escenarios. EXP-07: 3 contextos válidos, 3 accesos cruzados denegados y 3 referencias/contextos inválidos.
+- EXP-09/B08 sigue no ejecutado. Esta revisión no autoriza el merge, no propone READY ni cambia el gate G5.

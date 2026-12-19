@@ -1,0 +1,97 @@
+# G5 — Evidencia consolidada (B07)
+
+Estado de G5: **CONDITIONAL**. Este documento no aprueba G5 ni declara PASS de ningún gate.
+
+## 1. SHA certificado
+
+- **SHA de código certificado:** `3f8cb724d01b96767698fe60db79c9520210fd10` (`main`, merge del PR #6).
+- Los tres workflows G5 se dispararon manualmente (`workflow_dispatch`) sobre ese mismo SHA y terminaron en éxito.
+- El commit documental de B07 solo añade archivos bajo `.iap_kbm/` y no cambia código ni rutas que disparan workflows, así que no altera el SHA certificado.
+
+## 2. Ejecuciones CI (mismo SHA)
+
+| Workflow | Run | Jobs (ID → resultado) | Conclusión |
+|---|---|---|---|
+| G5 common SHA certification | 50462684821 | integration 155705673047 ✔, smoke 155705673157 ✔, critical/vault 155705673271 ✔, critical/runtime 155705673309 ✔, hardening 155705673315 ✔, evidence 155705859148 ✔ | success |
+| G5 integrated runtime probe | 50462686506 | integrated 155705678320 ✔ | success |
+| G5 new experimental probes | 50462688257 | probes 155705684389 ✔ | success |
+
+URLs:
+- https://github.com/ianache/postmanrunner/actions/runs/50462684821
+- https://github.com/ianache/postmanrunner/actions/runs/50462686506
+- https://github.com/ianache/postmanrunner/actions/runs/50462688257
+
+Evidencia de log verificada: `B01 selection checks passed: 33 groups`; `Ran 10 tests … OK` (corpus datapool negativo y positivo); `junit and allure correlated across 18 cases`; sin el mensaje `Integrated probe failed` en el probe integrado.
+
+## 3. Artefactos y digests
+
+Los digests SHA-256 son **los que reporta GitHub en metadatos**. **No están recalculados de forma independiente**: el host de descarga de artefactos está bloqueado en la sesión, así que la verificación independiente sigue pendiente.
+
+| Run | Artefacto | ID | Tamaño (B) | SHA-256 (reportado por GitHub) |
+|---|---|---|---|---|
+| certification | exp-01 | 17299127520 | 414 | d6cd08f9e49d0b615f664d53d2f155175d5c8b7e239b2faa3a08269cc73641ba |
+| certification | runtime-smoke-result | 17299388233 | 320 | 5001b502676af6923f49b205415fb9fdedc27b0ffbfcfae7539bcfd7c19ee06a |
+| certification | exp-06-runtime | 17299412664 | 311 | 7d8aa2596df30dccb18572302b573beed6194d975bf906118ad9e48eb3654bb4 |
+| certification | exp-06 | 17299801638 | 250 | 8663c78823a8b02b1683e9def19ba30ced877678134e25883478d3e4865d7aa0 |
+| certification | hardening-evidence | 17299402686 | 16877 | 12371f91b16043cc2e67a59ec7579b6f91ddfc0f9cfcbdbddffac9452a5cf3f1 |
+| certification | g5-certification | 17299762253 | 933 | 285744b897a610ba4e5cbe9b92f83f6983323fa18ee3092c3b6f43bdc764beb2 |
+| integrated | g5-integrated | 17299402709 | 5929 | 7dd859dbfb8aa70b66e3419d58bdd80826008090d14891d2cc2e0b6bb51fa4e3 |
+| probes | g5-probes | 17299721424 | 6942 | 3cb9dc2340804d920bfa3a26c65da4b578481b31236f502809449ea876e67a5e |
+
+**Limitación conocida del workflow de certificación:** el job `evidence` ejecuta `sha256sum -c` sobre los artefactos que acaba de descargar y genera el manifiesto en el mismo job. Eso comprueba consistencia interna, no integridad frente a una referencia independiente.
+
+## 4. Resultados por experimento
+
+Escala: **PASS** = aserción de CI verde con alcance declarado; **PENDIENTE** = sin ejecución; **INCONCLUSIVE** = evidencia insuficiente para la afirmación.
+
+| Experimento | Bloque | Resultado | Alcance real de la evidencia |
+|---|---|---|---|
+| EXP-01 | Runtime smoke / corpus | PASS (alcance limitado) | Corpus implementado de 20 aserciones; no establece compatibilidad general. |
+| EXP-02 | B01 selección | PASS (lógica) | 33 comprobaciones sobre `predicate`, `flatten` y `plan`; no ejecuta Postman Runtime. |
+| EXP-03 | B02 benchmark | PASS (solo loopback) | Umbral de mediana ≥ 30 % cumplido en CI contra servidor local sin retardo artificial; no demuestra rendimiento sobre tráfico real. Mediana no recuperada: artefacto bloqueado. |
+| EXP-04 | B03 datapool | PASS (alcance limitado) | 10 tests (negativos y positivos) sobre CSV, Excel, JSON, YAML y SQL de solo lectura; no es un corpus completo. |
+| EXP-05 | B04 secuencias y semillas | PASS (alcance limitado) | Orden sembrado (semilla 42) comprobado contra permutación fija; el shuffle lo aplica nuestro helper, no la aleatorización de Postman. |
+| EXP-06 | Vault (hardening / integración) | Sin cambio en esta consolidación | Se mantiene la evidencia previa; no se reclama nada nuevo. |
+| EXP-07 | B05 Vault por contexto | PASS (alcance limitado) | Aislamiento y escaneo de exposición en un único Vault dev sintético; no hay servidores DEV, QA y PRE separados; sin expiración ni TLS. |
+| EXP-08 | B06 reportes y teardown | PASS (estructural) | Teardown confirmado por caso y correlación JUnit ↔ Allure; sin validación del esquema oficial de Allure. |
+| EXP-09 | B08 validación humana | **PENDIENTE** | Protocolo publicado; sin participantes ni resultados. No se declara ejecutado. |
+
+## 5. Matriz de trazabilidad
+
+| Bloque | Experimento | Workflow / job | Artefacto | Estado |
+|---|---|---|---|---|
+| B01 | EXP-02 | probes / probes (selection-b01) | g5-probes | PASS (lógica) |
+| B02 | EXP-03 | integrated / integrated | g5-integrated | PASS (solo loopback) |
+| B03 | EXP-04 | probes / probes (datapool) | g5-probes | PASS (alcance limitado) |
+| B04 | EXP-05 | integrated / integrated | g5-integrated | PASS (alcance limitado) |
+| B05 | EXP-07 | integrated / integrated | g5-integrated, b05-exposure-scan | PASS (alcance limitado) |
+| B06 | EXP-08 | integrated / integrated + correlación | g5-integrated | PASS (estructural) |
+| B07 | — | este documento | — | Parcial: digests sin verificar de forma independiente |
+| B08 | EXP-09 | — | — | PENDIENTE |
+
+## 6. Brechas resueltas y pendientes
+
+**Resueltas con evidencia de CI en el SHA certificado (con alcance declarado):** B01 (lógica), B03, B04 (alcance de helper), B05 (sintético), B06 (estructural).
+
+**Pendientes:**
+- B02: sustituir loopback por tráfico HTTP real frente a un servicio controlado.
+- B04: ejecutar la aleatorización real de Postman Runtime, si se requiere como criterio.
+- B05: servidores DEV, QA y PRE separados, expiración de secretos y TLS.
+- B06: validación contra el esquema oficial de Allure.
+- B07: verificación independiente de SHA-256 de los artefactos desde una descarga permitida.
+- B08 / EXP-09: seis participantes (dos QA, dos Developers, dos DevOps) y resultados humanos reales.
+
+## 7. Riesgos residuales
+
+- Los umbrales de rendimiento se miden sobre loopback sintético; no predicen rendimiento real.
+- La verificación de hashes del workflow de certificación es circular (ver sección 3).
+- Equivalencia histórica de Faker sin establecer; el proveedor de imágenes y los formatos de teléfono cambiaron (heredado de d08-recovery).
+- Auditoría npm aislada de Newman, que se instala por separado (heredado de d08-recovery).
+- Vault en modo dev: no es garantía de producción.
+- Ningún integrado de Postman se ejecuta con datos reales de entornos de producción.
+
+## 8. Decisión técnica propuesta
+
+Mantener G5 en **CONDITIONAL**. La evidencia de CI sustenta el alcance declarado de B01, B03, B04, B05 y B06 en el SHA `3f8cb72`, pero no cierra B02, B07 ni B08/EXP-09.
+
+No se propone promover G5 ni iniciar G6. La aprobación corresponde a una persona, y EXP-09 debe ejecutarse antes de cualquier revisión de certificación completa.
