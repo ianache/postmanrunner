@@ -1,0 +1,20 @@
+{
+  "environment": "dev",
+  "dataset": "normal",
+  "group": "regresion",
+  "requests": [
+    {
+      "name": "Ruta inexistente",
+      "status": 404,
+      "error": null
+    }
+  ],
+  "assertions": [
+    {
+      "name": "ruta inexistente devuelve 404",
+      "passed": true,
+      "error": null
+    }
+  ],
+  "failures": []
+}

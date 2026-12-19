@@ -1,0 +1,392 @@
+{
+  "operator": "AI-01 (automatizado)",
+  "start": "2026-12-19T14:42:47.680Z",
+  "gitSha": "7edd4a267b689947b3697037999eb6c3668fcbc3",
+  "node": "v24.23.0",
+  "npm": "11.9.0",
+  "newman": "6.2.1",
+  "runtimeC08": "7.39.1",
+  "deviations": [
+    "Operador automatizado; no es una sesión humana.",
+    "Node 24 en vez de Node 22.",
+    "C08 y sus entradas se ejecutaron desde una copia aislada para conservar los reportes previos.",
+    "Se reutilizó el proceso existente de server.cjs; su hora de inicio no fue verificada.",
+    "Hay cambios locales de formato en c08.cjs y collection.json; los SHA-256 identifican los archivos usados."
+  ],
+  "inputSha256": {
+    "c08.cjs": "c8ed8fcdd208e3e391e86a46dc2c6749689fd5b4ef009791c930decfe84e541f",
+    "collection.json": "438ea072a196e0ac01a17d96d5978218e4a982e78224e4f35bf65fe1b961a351",
+    "server.cjs": "5ee60460ab0eaa0d798293292656bde60aa0a05db41cc37aa43bc82122cfc7b5",
+    "generated/dev.json": "a4af2c6792902a819fe0a254d526ee4144fc576ea600807903300df22e237fc2",
+    "generated/qa.json": "53c241fef30ccb98d1425deb8fff921a5014fa4a565c7699197dedcb8daa938a",
+    "generated/normal.json": "0521be4abae5a16015174b7e07206a9f09a883144e4c988117caa3518d54f107",
+    "generated/falla.json": "999dc1407473d515645e04ece2f34f6a9108fc97849e02b63e9c0a0e07769d28"
+  },
+  "attempts": [
+    {
+      "id": "smoke-dev-newman-intento-1",
+      "round": 1,
+      "order": 1,
+      "tool": "newman",
+      "case": "smoke-dev",
+      "environment": "dev",
+      "fixture": "normal",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:42:47.702Z",
+      "durationMs": 7846.8147,
+      "exitCode": 0,
+      "report": "smoke-dev-newman-intento-1.json",
+      "sha256": "5f9351fdab24fc28e846c84017691f9dc57e34277ebf4ea2c1fa6c8ca0421a87",
+      "statuses": [
+        201,
+        200
+      ],
+      "assertions": 4,
+      "failed": [],
+      "failures": 0
+    },
+    {
+      "id": "smoke-dev-c08-intento-1",
+      "round": 1,
+      "order": 2,
+      "tool": "c08",
+      "case": "smoke-dev",
+      "environment": "dev",
+      "fixture": "normal",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:42:55.595Z",
+      "durationMs": 7235.6244,
+      "exitCode": 0,
+      "report": "smoke-dev-c08-intento-1.json",
+      "sha256": "ce55bd92f21d2d034334af1eff26d8e2035951ccf78c122b20b651c69e79dea9",
+      "statuses": [
+        201,
+        200
+      ],
+      "assertions": 4,
+      "failed": [],
+      "failures": 0
+    },
+    {
+      "id": "falla-dev-newman-intento-1",
+      "round": 1,
+      "order": 3,
+      "tool": "newman",
+      "case": "falla-dev",
+      "environment": "dev",
+      "fixture": "falla",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:43:02.868Z",
+      "durationMs": 7710.1864,
+      "exitCode": 1,
+      "report": "falla-dev-newman-intento-1.json",
+      "sha256": "ee85104358e091074d677493740843d26458fce8222ad17409a53de5493f33b6",
+      "statuses": [
+        400,
+        200
+      ],
+      "assertions": 4,
+      "failed": [
+        "registro devuelve 201",
+        "ambiente correcto",
+        "pelicula registrada"
+      ],
+      "failures": 3
+    },
+    {
+      "id": "falla-dev-c08-intento-1",
+      "round": 1,
+      "order": 4,
+      "tool": "c08",
+      "case": "falla-dev",
+      "environment": "dev",
+      "fixture": "falla",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:43:10.608Z",
+      "durationMs": 6522.7716,
+      "exitCode": 1,
+      "report": "falla-dev-c08-intento-1.json",
+      "sha256": "f9ba9f97776b0d4731099c6c46698d3ddfee3ec5be9ec32aad295bb3316a3283",
+      "statuses": [
+        400,
+        200
+      ],
+      "assertions": 4,
+      "failed": [
+        "registro devuelve 201",
+        "ambiente correcto",
+        "pelicula registrada"
+      ],
+      "failures": 3
+    },
+    {
+      "id": "smoke-qa-newman-intento-1",
+      "round": 1,
+      "order": 5,
+      "tool": "newman",
+      "case": "smoke-qa",
+      "environment": "qa",
+      "fixture": "normal",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:43:17.170Z",
+      "durationMs": 7775.6714,
+      "exitCode": 0,
+      "report": "smoke-qa-newman-intento-1.json",
+      "sha256": "9f8995b68437ad6fd05faeb8f4db72c30610d558760a5c553a9fa59e939f9ad4",
+      "statuses": [
+        201,
+        200
+      ],
+      "assertions": 4,
+      "failed": [],
+      "failures": 0
+    },
+    {
+      "id": "smoke-qa-c08-intento-1",
+      "round": 1,
+      "order": 6,
+      "tool": "c08",
+      "case": "smoke-qa",
+      "environment": "qa",
+      "fixture": "normal",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:43:24.971Z",
+      "durationMs": 13281.3762,
+      "exitCode": 0,
+      "report": "smoke-qa-c08-intento-1.json",
+      "sha256": "19816567c98c0a8b6609318ed3d8bb42754141865a58dc5175ff48b93c7c9f69",
+      "statuses": [
+        201,
+        200
+      ],
+      "assertions": 4,
+      "failed": [],
+      "failures": 0
+    },
+    {
+      "id": "regresion-dev-newman-intento-1",
+      "round": 1,
+      "order": 7,
+      "tool": "newman",
+      "case": "regresion-dev",
+      "environment": "dev",
+      "fixture": "normal",
+      "group": "regresion",
+      "startedAt": "2026-12-19T14:43:38.360Z",
+      "durationMs": 12434.8198,
+      "exitCode": 0,
+      "report": "regresion-dev-newman-intento-1.json",
+      "sha256": "51208d68826a7aa5505ea4684fc952e1af2246706385234acf897afe90598a03",
+      "statuses": [
+        404
+      ],
+      "assertions": 1,
+      "failed": [],
+      "failures": 0
+    },
+    {
+      "id": "regresion-dev-c08-intento-1",
+      "round": 1,
+      "order": 8,
+      "tool": "c08",
+      "case": "regresion-dev",
+      "environment": "dev",
+      "fixture": "normal",
+      "group": "regresion",
+      "startedAt": "2026-12-19T14:43:50.852Z",
+      "durationMs": 10774.218,
+      "exitCode": 0,
+      "report": "regresion-dev-c08-intento-1.json",
+      "sha256": "d768ecdb054d9e09a31f69509391302d1e7efa341bcc1ad9b8126fb343e079f5",
+      "statuses": [
+        404
+      ],
+      "assertions": 1,
+      "failed": [],
+      "failures": 0
+    },
+    {
+      "id": "smoke-dev-c08-intento-2",
+      "round": 2,
+      "order": 9,
+      "tool": "c08",
+      "case": "smoke-dev",
+      "environment": "dev",
+      "fixture": "normal",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:44:01.682Z",
+      "durationMs": 13717.9089,
+      "exitCode": 0,
+      "report": "smoke-dev-c08-intento-2.json",
+      "sha256": "ce55bd92f21d2d034334af1eff26d8e2035951ccf78c122b20b651c69e79dea9",
+      "statuses": [
+        201,
+        200
+      ],
+      "assertions": 4,
+      "failed": [],
+      "failures": 0
+    },
+    {
+      "id": "smoke-dev-newman-intento-2",
+      "round": 2,
+      "order": 10,
+      "tool": "newman",
+      "case": "smoke-dev",
+      "environment": "dev",
+      "fixture": "normal",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:44:15.448Z",
+      "durationMs": 13575.6854,
+      "exitCode": 0,
+      "report": "smoke-dev-newman-intento-2.json",
+      "sha256": "39984aed86d0bd2f3fdf5aa7ebceffad25262f4cf1bfecd2111e03d1639edb3c",
+      "statuses": [
+        201,
+        200
+      ],
+      "assertions": 4,
+      "failed": [],
+      "failures": 0
+    },
+    {
+      "id": "falla-dev-c08-intento-2",
+      "round": 2,
+      "order": 11,
+      "tool": "c08",
+      "case": "falla-dev",
+      "environment": "dev",
+      "fixture": "falla",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:44:29.079Z",
+      "durationMs": 10400.5426,
+      "exitCode": 1,
+      "report": "falla-dev-c08-intento-2.json",
+      "sha256": "f9ba9f97776b0d4731099c6c46698d3ddfee3ec5be9ec32aad295bb3316a3283",
+      "statuses": [
+        400,
+        200
+      ],
+      "assertions": 4,
+      "failed": [
+        "registro devuelve 201",
+        "ambiente correcto",
+        "pelicula registrada"
+      ],
+      "failures": 3
+    },
+    {
+      "id": "falla-dev-newman-intento-2",
+      "round": 2,
+      "order": 12,
+      "tool": "newman",
+      "case": "falla-dev",
+      "environment": "dev",
+      "fixture": "falla",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:44:39.513Z",
+      "durationMs": 14340.4171,
+      "exitCode": 1,
+      "report": "falla-dev-newman-intento-2.json",
+      "sha256": "4f184c930b88533585e5f1be102f10836629ab1e6b53a43adfbad560ae57554e",
+      "statuses": [
+        400,
+        200
+      ],
+      "assertions": 4,
+      "failed": [
+        "registro devuelve 201",
+        "ambiente correcto",
+        "pelicula registrada"
+      ],
+      "failures": 3
+    },
+    {
+      "id": "smoke-qa-c08-intento-2",
+      "round": 2,
+      "order": 13,
+      "tool": "c08",
+      "case": "smoke-qa",
+      "environment": "qa",
+      "fixture": "normal",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:44:53.996Z",
+      "durationMs": 11692.8573,
+      "exitCode": 0,
+      "report": "smoke-qa-c08-intento-2.json",
+      "sha256": "19816567c98c0a8b6609318ed3d8bb42754141865a58dc5175ff48b93c7c9f69",
+      "statuses": [
+        201,
+        200
+      ],
+      "assertions": 4,
+      "failed": [],
+      "failures": 0
+    },
+    {
+      "id": "smoke-qa-newman-intento-2",
+      "round": 2,
+      "order": 14,
+      "tool": "newman",
+      "case": "smoke-qa",
+      "environment": "qa",
+      "fixture": "normal",
+      "group": "smoke",
+      "startedAt": "2026-12-19T14:45:05.727Z",
+      "durationMs": 12975.5636,
+      "exitCode": 0,
+      "report": "smoke-qa-newman-intento-2.json",
+      "sha256": "7e84ecff9e19fa21f096a9239e8d2988b0e16f01815f94fafcae3a7a197d1389",
+      "statuses": [
+        201,
+        200
+      ],
+      "assertions": 4,
+      "failed": [],
+      "failures": 0
+    },
+    {
+      "id": "regresion-dev-c08-intento-2",
+      "round": 2,
+      "order": 15,
+      "tool": "c08",
+      "case": "regresion-dev",
+      "environment": "dev",
+      "fixture": "normal",
+      "group": "regresion",
+      "startedAt": "2026-12-19T14:45:18.800Z",
+      "durationMs": 8332.7854,
+      "exitCode": 0,
+      "report": "regresion-dev-c08-intento-2.json",
+      "sha256": "d768ecdb054d9e09a31f69509391302d1e7efa341bcc1ad9b8126fb343e079f5",
+      "statuses": [
+        404
+      ],
+      "assertions": 1,
+      "failed": [],
+      "failures": 0
+    },
+    {
+      "id": "regresion-dev-newman-intento-2",
+      "round": 2,
+      "order": 16,
+      "tool": "newman",
+      "case": "regresion-dev",
+      "environment": "dev",
+      "fixture": "normal",
+      "group": "regresion",
+      "startedAt": "2026-12-19T14:45:27.163Z",
+      "durationMs": 11277.6459,
+      "exitCode": 0,
+      "report": "regresion-dev-newman-intento-2.json",
+      "sha256": "628ed50be68068500c606ec8b16975ce496d77102e011e9bdbf957ee3b3f0ea4",
+      "statuses": [
+        404
+      ],
+      "assertions": 1,
+      "failed": [],
+      "failures": 0
+    }
+  ],
+  "end": "2026-12-19T14:45:38.578Z"
+}
