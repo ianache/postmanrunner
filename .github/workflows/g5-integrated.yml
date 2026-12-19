@@ -1,0 +1,39 @@
+name: G5 integrated runtime probe
+on:
+  push:
+    paths:
+      - 'experiments/g5/runtime-integrated.cjs'
+      - '.github/workflows/g5-integrated.yml'
+      - '.github/actions/prepare-runtime/**'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VAULT_TOKEN: synthetic-ci-root
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: ./.github/actions/prepare-runtime
+      - name: Start local Vault dev (synthetic root token)
+        run: |
+          docker run -d --name vault-g5 -p 127.0.0.1:8200:8200 -e VAULT_DEV_ROOT_TOKEN_ID="$VAULT_TOKEN" -e VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200 hashicorp/vault:1.18.5
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8200/v1/sys/health && exit 0; sleep 1; done
+          exit 1
+      - name: Run integrated probe
+        run: node experiments/g5/runtime-integrated.cjs
+      - name: Stop Vault
+        if: always()
+        run: docker rm -f vault-g5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g5-integrated
+          path: g5-integrated/
