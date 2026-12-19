@@ -35,8 +35,11 @@ jobs:
         run: python3 experiments/g5/validate-reporting.py g5-integrated
       - name: Generate Allure HTML
         run: |
-          npx --yes --package=allure-commandline@2.34.1 allure generate g5-integrated --clean -o g5-integrated/allure-report
+          mkdir -p allure-input
+          cp g5-integrated/*-result.json allure-input/
+          npx --yes --package=allure-commandline@2.34.1 allure generate allure-input --clean -o g5-integrated/allure-report
           test -s g5-integrated/allure-report/index.html
+          python3 -c 'import json; s=json.load(open("g5-integrated/allure-report/widgets/summary.json"))["statistic"]; assert (s["total"],s["passed"],s["failed"]) == (18,15,3), s'
       - name: Stop Vault
         if: always()
         run: docker rm -f vault-g5
