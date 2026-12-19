@@ -1,0 +1,15 @@
+{
+  "name": "qa",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3210",
+      "enabled": true
+    },
+    {
+      "key": "environment",
+      "value": "qa",
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,739 @@
+{
+  "collection": {
+    "item": [
+      {
+        "id": "6a216646-63a0-49b0-9728-150664859691",
+        "name": "smoke",
+        "item": [
+          {
+            "id": "cc0d0de1-94a2-4283-99ad-9213073ebe42",
+            "name": "Registrar pelicula",
+            "request": {
+              "url": {
+                "path": [
+                  "movies"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Environment",
+                  "value": "{{environment}}"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\"id\":\"{{id}}\",\"title\":\"{{title}}\",\"year\":{{year}}}"
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "463483ea-5681-4156-ba15-44a5103c2dfd",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('registro devuelve 201', function () { pm.response.to.have.status(201); });",
+                    "pm.test('ambiente correcto', function () { pm.expect(pm.response.json().environment).to.eql(pm.environment.get('environment')); });"
+                  ],
+                  "_lastExecutionId": "89609a3a-f150-4e2e-adfc-45fa1f9078a2"
+                }
+              }
+            ]
+          },
+          {
+            "id": "18f18812-a0c6-43b3-b5f8-857b3e883bce",
+            "name": "Listar peliculas",
+            "request": {
+              "url": {
+                "path": [
+                  "movies"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-Environment",
+                  "value": "{{environment}}"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "fb90bab1-82f8-4911-bbf3-b06895f8bede",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('lista devuelve 200', function () { pm.response.to.have.status(200); });",
+                    "pm.test('pelicula registrada', function () { pm.expect(pm.response.json().movies.some(function (m) { return m.id === pm.iterationData.get('id'); })).to.eql(true); });"
+                  ],
+                  "_lastExecutionId": "0d7cbfa2-3c2e-4ea1-a80d-5740f019da4f"
+                }
+              }
+            ]
+          }
+        ],
+        "event": []
+      },
+      {
+        "id": "56475c8a-237e-4237-a5f1-f3787db89379",
+        "name": "regresion",
+        "item": [
+          {
+            "id": "7048996c-7adf-4964-a5e4-2aaa85c3e882",
+            "name": "Ruta inexistente",
+            "request": {
+              "url": {
+                "path": [
+                  "missing"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-Environment",
+                  "value": "{{environment}}"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "352f02d6-a931-4f1e-b647-0f7c2f4ad1d2",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('ruta inexistente devuelve 404', function () { pm.response.to.have.status(404); });"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "event": []
+      }
+    ],
+    "event": [],
+    "variable": [],
+    "info": {
+      "_postman_id": "fcc2cdb2-43a7-4b19-a95a-20fb6cb07d4f",
+      "name": "EXP-09 peliculas",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    }
+  },
+  "environment": {
+    "id": "92f34f70-d67c-42a6-9bf8-4338636ebef8",
+    "name": "dev",
+    "values": [
+      {
+        "type": "any",
+        "value": "http://127.0.0.1:3210",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "dev",
+        "key": "environment"
+      }
+    ]
+  },
+  "globals": {
+    "id": "4e5675c5-5d46-4f58-8e17-c7cb293bc3f3",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 2,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 2,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 2,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 2,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 2,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 4,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 2,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 17.5,
+      "responseMin": 5,
+      "responseMax": 30,
+      "responseSd": 12.5,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1797689411439,
+      "completed": 1797689411604
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 2,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "7e1618de-6f7e-47c5-8167-9048c22ba836",
+          "httpRequestId": "25595c78-75f2-4d23-999a-f3bb9b18edcc"
+        },
+        "item": {
+          "id": "cc0d0de1-94a2-4283-99ad-9213073ebe42",
+          "name": "Registrar pelicula",
+          "request": {
+            "url": {
+              "path": [
+                "movies"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Environment",
+                "value": "{{environment}}"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\":\"{{id}}\",\"title\":\"{{title}}\",\"year\":{{year}}}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "463483ea-5681-4156-ba15-44a5103c2dfd",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('registro devuelve 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('ambiente correcto', function () { pm.expect(pm.response.json().environment).to.eql(pm.environment.get('environment')); });"
+                ],
+                "_lastExecutionId": "89609a3a-f150-4e2e-adfc-45fa1f9078a2"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3210",
+            "path": [
+              "movies"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "X-Environment",
+              "value": "dev"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "eb959cdb-057d-4b3d-8bd4-a9f64a046711",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3210",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "53",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"id\":\"film-42\",\"title\":\"Luna sintetica\",\"year\":2020}"
+          }
+        },
+        "response": {
+          "id": "d42b2823-1297-4c62-a3c9-df943c8dba2d",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 14:10:11 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              110,
+              118,
+              105,
+              114,
+              111,
+              110,
+              109,
+              101,
+              110,
+              116,
+              34,
+              58,
+              34,
+              100,
+              101,
+              118,
+              34,
+              44,
+              34,
+              109,
+              111,
+              118,
+              105,
+              101,
+              34,
+              58,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              34,
+              102,
+              105,
+              108,
+              109,
+              45,
+              52,
+              50,
+              34,
+              44,
+              34,
+              116,
+              105,
+              116,
+              108,
+              101,
+              34,
+              58,
+              34,
+              76,
+              117,
+              110,
+              97,
+              32,
+              115,
+              105,
+              110,
+              116,
+              101,
+              116,
+              105,
+              99,
+              97,
+              34,
+              44,
+              34,
+              121,
+              101,
+              97,
+              114,
+              34,
+              58,
+              50,
+              48,
+              50,
+              48,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 30,
+          "responseSize": 83
+        },
+        "id": "cc0d0de1-94a2-4283-99ad-9213073ebe42",
+        "assertions": [
+          {
+            "assertion": "registro devuelve 201",
+            "skipped": false
+          },
+          {
+            "assertion": "ambiente correcto",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "8ce9879b-d014-4c70-a9b0-4a4cfd76651d",
+          "length": 2,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "b9c9db4a-663c-4c1f-80f7-9515608f5419"
+        },
+        "item": {
+          "id": "18f18812-a0c6-43b3-b5f8-857b3e883bce",
+          "name": "Listar peliculas",
+          "request": {
+            "url": {
+              "path": [
+                "movies"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-Environment",
+                "value": "{{environment}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "fb90bab1-82f8-4911-bbf3-b06895f8bede",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('lista devuelve 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('pelicula registrada', function () { pm.expect(pm.response.json().movies.some(function (m) { return m.id === pm.iterationData.get('id'); })).to.eql(true); });"
+                ],
+                "_lastExecutionId": "0d7cbfa2-3c2e-4ea1-a80d-5740f019da4f"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3210",
+            "path": [
+              "movies"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-Environment",
+              "value": "dev"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "f6bdc324-5542-4b7d-accc-0ab749b5f437",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3210",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "7f9394e1-e917-4f86-b1b3-9fb03e99b3c3",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 14:10:11 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Content-Length",
+              "value": "86"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              110,
+              118,
+              105,
+              114,
+              111,
+              110,
+              109,
+              101,
+              110,
+              116,
+              34,
+              58,
+              34,
+              100,
+              101,
+              118,
+              34,
+              44,
+              34,
+              109,
+              111,
+              118,
+              105,
+              101,
+              115,
+              34,
+              58,
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              34,
+              102,
+              105,
+              108,
+              109,
+              45,
+              52,
+              50,
+              34,
+              44,
+              34,
+              116,
+              105,
+              116,
+              108,
+              101,
+              34,
+              58,
+              34,
+              76,
+              117,
+              110,
+              97,
+              32,
+              115,
+              105,
+              110,
+              116,
+              101,
+              116,
+              105,
+              99,
+              97,
+              34,
+              44,
+              34,
+              121,
+              101,
+              97,
+              114,
+              34,
+              58,
+              50,
+              48,
+              50,
+              48,
+              125,
+              93,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 5,
+          "responseSize": 86
+        },
+        "id": "18f18812-a0c6-43b3-b5f8-857b3e883bce",
+        "assertions": [
+          {
+            "assertion": "lista devuelve 200",
+            "skipped": false
+          },
+          {
+            "assertion": "pelicula registrada",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 169
+    },
+    "failures": [],
+    "error": null
+  }
+}

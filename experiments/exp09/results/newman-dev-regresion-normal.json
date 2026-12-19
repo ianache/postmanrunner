@@ -1,0 +1,411 @@
+{
+  "collection": {
+    "item": [
+      {
+        "id": "3af6941f-0dd0-4c65-9d68-2d1127b3ae7e",
+        "name": "smoke",
+        "item": [
+          {
+            "id": "3ded12a7-189a-41e0-a851-98fac294319c",
+            "name": "Registrar pelicula",
+            "request": {
+              "url": {
+                "path": [
+                  "movies"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Environment",
+                  "value": "{{environment}}"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\"id\":\"{{id}}\",\"title\":\"{{title}}\",\"year\":{{year}}}"
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "a067202f-67b1-4794-a381-cd657ccca6b4",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('registro devuelve 201', function () { pm.response.to.have.status(201); });",
+                    "pm.test('ambiente correcto', function () { pm.expect(pm.response.json().environment).to.eql(pm.environment.get('environment')); });"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "b4ed3aa0-a7ea-44f6-b80d-0c5f13a85b6d",
+            "name": "Listar peliculas",
+            "request": {
+              "url": {
+                "path": [
+                  "movies"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-Environment",
+                  "value": "{{environment}}"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "34f8eeba-0b68-4c3d-9541-d07b261de65c",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('lista devuelve 200', function () { pm.response.to.have.status(200); });",
+                    "pm.test('pelicula registrada', function () { pm.expect(pm.response.json().movies.some(function (m) { return m.id === pm.iterationData.get('id'); })).to.eql(true); });"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "event": []
+      },
+      {
+        "id": "c9d6bef2-4454-4bf1-ac91-b549dcedd524",
+        "name": "regresion",
+        "item": [
+          {
+            "id": "f2beab8d-846b-4f12-abc3-d7bb4c8ae79c",
+            "name": "Ruta inexistente",
+            "request": {
+              "url": {
+                "path": [
+                  "missing"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "X-Environment",
+                  "value": "{{environment}}"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "ba3f7a4c-d7ee-4885-8ec8-2cfa02cc7bf3",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('ruta inexistente devuelve 404', function () { pm.response.to.have.status(404); });"
+                  ],
+                  "_lastExecutionId": "ebceeec4-710c-4a95-bde4-49b8278a0adb"
+                }
+              }
+            ]
+          }
+        ],
+        "event": []
+      }
+    ],
+    "event": [],
+    "variable": [],
+    "info": {
+      "_postman_id": "39726acc-bcb5-45ec-b936-fc9cae142b35",
+      "name": "EXP-09 peliculas",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    }
+  },
+  "environment": {
+    "id": "08af4581-a055-4ec0-9cf8-2dfa72082051",
+    "name": "dev",
+    "values": [
+      {
+        "type": "any",
+        "value": "http://127.0.0.1:3210",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "dev",
+        "key": "environment"
+      }
+    ]
+  },
+  "globals": {
+    "id": "d2b57ed8-b95c-43ce-9225-3c11fad31e05",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 30,
+      "responseMin": 30,
+      "responseMax": 30,
+      "responseSd": 0,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1797688925080,
+      "completed": 1797688925176
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 1,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "e5c7d8ab-9e2e-4594-bbdb-5f223304eda1",
+          "httpRequestId": "28c6466e-1d6d-4a81-adc8-362502ea8437"
+        },
+        "item": {
+          "id": "f2beab8d-846b-4f12-abc3-d7bb4c8ae79c",
+          "name": "Ruta inexistente",
+          "request": {
+            "url": {
+              "path": [
+                "missing"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "X-Environment",
+                "value": "{{environment}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "ba3f7a4c-d7ee-4885-8ec8-2cfa02cc7bf3",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ruta inexistente devuelve 404', function () { pm.response.to.have.status(404); });"
+                ],
+                "_lastExecutionId": "ebceeec4-710c-4a95-bde4-49b8278a0adb"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3210",
+            "path": [
+              "missing"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "X-Environment",
+              "value": "dev"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "f6faea0b-bab6-4b57-ad85-23e9b5e06167",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3210",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "d115f836-7395-4a18-b3df-9bd565b3434b",
+          "status": "Not Found",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 14:02:05 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              34,
+              58,
+              34,
+              110,
+              111,
+              116,
+              32,
+              102,
+              111,
+              117,
+              110,
+              100,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 30,
+          "responseSize": 21
+        },
+        "id": "f2beab8d-846b-4f12-abc3-d7bb4c8ae79c",
+        "assertions": [
+          {
+            "assertion": "ruta inexistente devuelve 404",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 21
+    },
+    "failures": [],
+    "error": null
+  }
+}
