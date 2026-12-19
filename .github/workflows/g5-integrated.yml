@@ -27,8 +27,20 @@ jobs:
           docker run -d --name vault-g5 -p 127.0.0.1:8200:8200 -e VAULT_DEV_ROOT_TOKEN_ID="$VAULT_TOKEN" -e VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200 hashicorp/vault:1.18.5
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8200/v1/sys/health && exit 0; sleep 1; done
           exit 1
+      - name: Start separate-process benchmark target
+        run: |
+          node experiments/g5/bench-target.cjs > bench-target.log 2>&1 &
+          echo $! > bench-target.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8081/ready && exit 0; sleep 1; done
+          cat bench-target.log
+          exit 1
       - name: Run integrated probe
+        env:
+          G5_BENCH_BASE: http://127.0.0.1:8081
         run: node experiments/g5/runtime-integrated.cjs
+      - name: Stop benchmark target
+        if: always()
+        run: kill "$(cat bench-target.pid)" 2>/dev/null || true
       - name: Validate JUnit and Allure correlation
         run: |
           python3 - <<'PY'
