@@ -29,6 +29,28 @@ jobs:
           exit 1
       - name: Run integrated probe
         run: node experiments/g5/runtime-integrated.cjs
+      - name: Validate JUnit and Allure correlation
+        run: |
+          python3 - <<'PY'
+          import glob, json, xml.etree.ElementTree as ET
+          root = ET.parse('g5-integrated/junit.xml').getroot()
+          cases = root.findall('testcase')
+          names = [c.get('name') for c in cases]
+          failed = [c for c in cases if c.find('failure') is not None]
+          assert root.get('tests') == str(len(cases)) == '18', 'junit test count'
+          assert root.get('failures') == str(len(failed)) == '3', 'junit failure count'
+          results = {}
+          for f in glob.glob('g5-integrated/*-result.json'):
+              r = json.load(open(f))
+              results[r['name']] = r
+          assert len(results) == 18 and set(results) == set(names), 'allure/junit correlation'
+          for name, r in results.items():
+              assert r['status'] in ('passed', 'failed'), name
+              assert r['stage'] == 'finished', name
+              assert r['uuid'] == r['name'] == name, name
+              assert r['stop'] >= r['start'], name
+          print('junit and allure correlated across 18 cases')
+          PY
       - name: Stop Vault
         if: always()
         run: docker rm -f vault-g5
