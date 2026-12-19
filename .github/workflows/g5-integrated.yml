@@ -17,6 +17,7 @@ on:
   workflow_call:
     inputs:
       bench_base:
+        description: 'Optional remote benchmark base URL; empty uses the separate local process'
         required: false
         type: string
         default: ''
