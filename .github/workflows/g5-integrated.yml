@@ -8,6 +8,11 @@ on:
       - 'package.json'
       - 'package-lock.json'
   workflow_dispatch:
+    inputs:
+      bench_base:
+        description: 'Remote benchmark base URL (empty = separate local process)'
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -36,7 +41,7 @@ jobs:
           exit 1
       - name: Run integrated probe
         env:
-          G5_BENCH_BASE: http://127.0.0.1:8081
+          G5_BENCH_BASE: ${{ inputs.bench_base || 'http://127.0.0.1:8081' }}
         run: node experiments/g5/runtime-integrated.cjs
       - name: Stop benchmark target
         if: always()
