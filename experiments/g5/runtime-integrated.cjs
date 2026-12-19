@@ -31,4 +31,4 @@ assert.ok(runtimeException,'Postman Runtime must emit the sentinel sandbox excep
 failureEvidence.push({kind:'runtime',source:'Postman Runtime exception event',observed:true,detail:runtimeException,teardown:true});
 save('teardown-failures',{cases:failureEvidence});
 }finally{server.close();}}
-main().catch(()=>{console.error('Integrated probe failed; details suppressed to avoid secret exposure');process.exitCode=1});
+main().catch(e=>{const message=String(e&&e.message||e).replace(/synthetic-ci-root|[A-Fa-f0-9]{48,}/g,'[redacted]');console.error('Integrated probe failed:',e&&e.name||'Error',message);process.exitCode=1;});
