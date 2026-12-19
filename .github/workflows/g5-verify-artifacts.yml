@@ -1,0 +1,38 @@
+name: G5 artifact digest verification
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Workflow run ID whose artifacts are verified'
+        required: true
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Recompute each artifact SHA-256 and compare with the GitHub-stored digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --paginate --jq '.artifacts[] | [.id, .name, .digest] | @tsv' > artifacts.tsv
+          cat artifacts.tsv
+          mkdir -p zips
+          fail=0
+          while IFS=$'\t' read -r id name digest; do
+            gh api "repos/$REPO/actions/artifacts/$id/zip" > "zips/$id.zip"
+            actual="sha256:$(sha256sum "zips/$id.zip" | cut -d' ' -f1)"
+            if [ "$actual" = "$digest" ]; then
+              echo "MATCH    run=$RUN_ID artifact=$name id=$id $actual"
+            else
+              echo "MISMATCH run=$RUN_ID artifact=$name id=$id reported=$digest recomputed=$actual"
+              fail=1
+            fi
+          done < artifacts.tsv
+          echo "artifacts checked: $(wc -l < artifacts.tsv)"
+          exit $fail
