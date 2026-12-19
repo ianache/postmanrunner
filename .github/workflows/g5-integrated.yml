@@ -3,10 +3,12 @@ on:
   push:
     paths:
       - 'experiments/g5/runtime-integrated.cjs'
+      - 'experiments/g5/validate-reporting.py'
       - '.github/workflows/g5-integrated.yml'
       - '.github/actions/prepare-runtime/**'
       - 'package.json'
       - 'package-lock.json'
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +31,8 @@ jobs:
           exit 1
       - name: Run integrated probe
         run: node experiments/g5/runtime-integrated.cjs
+      - name: Validate report correlation
+        run: python3 experiments/g5/validate-reporting.py g5-integrated
       - name: Stop Vault
         if: always()
         run: docker rm -f vault-g5
