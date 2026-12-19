@@ -1,6 +1,6 @@
 # EXP-09: laboratorio local de películas
 
-Este laboratorio es un prototipo para comparar tareas; C08 aquí es un adaptador mínimo de Postman Runtime, no el producto completo. Los dos recorridos usan la misma API, colección, datos, aserciones y ambientes. La muestra prevista es exploratoria.
+Este laboratorio es un prototipo para comparar tareas; C08 aquí es un adaptador mínimo de Postman Runtime, no el producto completo. Los dos recorridos usan la misma API, colección, datos, aserciones y ambientes. La evaluación se realiza con un único operador; sus conclusiones aplican a reproducibilidad y ejecución de este operador, no a usabilidad general ni a preferencias de otros usuarios.
 
 ## Preparación del facilitador
 
@@ -128,19 +128,37 @@ node -e "const f=require('fs'); const n=JSON.parse(f.readFileSync('experiments/e
 
 Confirme que ambos identifican el fallo y que ambos reportes de ambiente indican `qa`. El reporte de C08 identifica el grupo en `group`; Newman enumera las peticiones ejecutadas. Si un comando falla antes de generar un reporte, no use una copia anterior como evidencia: revise el mensaje, elimine o renombre el archivo anterior y repita el caso.
 
-## Tareas para cada participante
+## Protocolo de evaluación: operador único
 
-Entregue instrucciones equivalentes y una práctica breve para cada herramienta. Cronometre por separado la preparación y ejecución desde el mismo punto de partida. No proporcione los comandos ya rellenados durante una medición de preparación, salvo como ayuda registrada.
+El mismo operador ejecuta Newman y C08 con el mismo corpus, colección, fixtures, ambientes y condiciones de reinicio. El propósito es comprobar equivalencia funcional y reproducibilidad del resultado. La cantidad de operadores no debe cambiar las respuestas ni las aserciones cuando las entradas y el estado inicial son iguales.
 
-1. **Selección:** ejecutar únicamente `smoke` en `dev` con `normal`. Esperado: dos peticiones, cuatro aserciones exitosas; la petición de regresión no aparece.
-2. **Fallo reproducible:** limpiar `dev` y ejecutar `smoke` con `falla` dos veces, limpiando antes de cada ejecución. El fixture fijo contiene el año 1800; debe rechazarse el registro y aparecer fallo de aserción en ambas ejecuciones. Es una entrada fija, no una prueba de generación aleatoria con semilla.
-3. **Ambiente:** limpiar `qa` y ejecutar `smoke` con `normal` en `qa`. Confirmar en el reporte que se utilizó `qa` y que la ejecución tuvo éxito.
-4. **Reporte:** localizar el reporte JSON de cada ejecución e identificar grupo, resultado y la aserción fallida. Newman identifica el ambiente mediante los valores de su reporte; C08 lo incluye en el campo `environment`.
+Para evitar atribuir a la herramienta un efecto de orden, alterne cuál se ejecuta primero en repeticiones sucesivas. Antes de cada intento, reinicie el ambiente correspondiente. No cambie colección, datos ni API durante una pareja de ejecuciones. Si hay cambios, registre una nueva versión de la corrida y no mezcle sus resultados con los anteriores.
 
-Si una herramienta falla por instalación o por un defecto del laboratorio, registre el incidente; no lo atribuya automáticamente al participante. Los reportes de ambas herramientas tienen estructuras distintas.
+### Registro por intento
 
-## Registro y decisión
+Anote en una tabla o CSV:
 
-Obtenga consentimiento sin guardar nombres en el informe. Distribuya el orden: tres participantes empiezan por Newman y tres por C08; incluya dos personas de QA, dos de desarrollo y dos de DevOps. No use credenciales ni datos reales. Registre por participante y tarea: orden, tiempo de preparación, tiempo de ejecución, corrección, errores, ayuda y comentarios. Al finalizar ambos recorridos, pregunte cuál prefiere y por qué. Registre horas de construcción y estimación de mantenimiento.
+- identificador seudónimo del operador (por ejemplo, `OP-01`; no registrar nombre);
+- fecha, versión de Node.js/npm, SHA del repositorio y herramienta/versión;
+- caso, ambiente, fixture y orden de ejecución;
+- resultado esperado y observado: peticiones, códigos HTTP, aserciones aprobadas/fallidas y nombres de fallos;
+- duración de ejecución, solo si se mide con el mismo método y punto de inicio/fin;
+- incidencias, ayuda recibida y desviaciones del protocolo.
 
-Para cada participante calcule la suma de sus tiempos de preparación por herramienta y después compare las medianas. El criterio original exige al menos 4 de 6 preferencias por C08, mediana de preparación menor y ausencia de regresión crítica de corrección o seguridad. Documente resultados individuales, método, limitaciones y `PASS`, `FAIL` o `INCONCLUSIVE`; una muestra menor no permite evaluar el umbral de 4/6. No invente resultados. Detenga la sesión ante un incidente de seguridad.
+Use como criterios principales:
+
+1. **Equivalencia funcional:** ambas herramientas ejecutan los elementos seleccionados y producen los códigos HTTP y resultados de aserción esperados.
+2. **Reproducibilidad:** repeticiones con la misma entrada y estado inicial conservan los mismos resultados y fallos.
+3. **Integridad de evidencia:** cada reporte corresponde a su ejecución actual; conserve el JSON original y calcule su SHA-256 al consolidar el paquete.
+
+Los tiempos de preparación/ejecución son descriptivos para este operador. No use una preferencia individual como umbral de aceptación ni presente los tiempos como prueba de que C08 será más fácil o rápido para otras personas. El protocolo no mide usabilidad poblacional, colaboración entre roles ni diferencias entre perfiles de QA, desarrollo y DevOps.
+
+### Estado de la evidencia publicada
+
+Los resultados JSON ya publicados en `experiments/exp09/results/` documentan los escenarios de smoke normal en dev y QA, el fixture fijo de fallo en dev y la selección de regresión. La repetición del fixture de fallo permite revisar consistencia de las aserciones fallidas. Estos reportes no incluyen por sí solos mediciones de usabilidad ni una comparación estadística de tiempos.
+
+Al consolidar nuevas repeticiones, no sobrescriba evidencia previa: use nombres únicos que incluyan caso, herramienta e intento. Si un comando falla antes de generar un reporte, no presente una copia anterior como resultado de ese intento. Registre el fallo de preparación o del laboratorio por separado. Detenga la evaluación ante un incidente de seguridad.
+
+**Conclusión permitida:** equivalencia o diferencia observada entre Newman y C08 en los casos y condiciones registrados, y reproducibilidad observada por un operador.
+
+**Conclusión no sustentada:** preferencia general de usuarios, facilidad de aprendizaje para una población, o superioridad estadística de una herramienta.
