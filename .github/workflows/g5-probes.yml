@@ -4,6 +4,7 @@ on:
     paths:
       - 'experiments/g5/**'
       - '.github/workflows/g5-probes.yml'
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
