@@ -7,6 +7,7 @@ on:
       - 'package-lock.json'
       - '.github/workflows/exp-06-integration.yml'
       - 'experiments/exp-06/runtime-vault.cjs'
+      - 'experiments/exp-06/leak-scan.py'
   workflow_call:
   workflow_dispatch:
 permissions:
@@ -27,11 +28,13 @@ jobs:
           docker run -d --name vault-integration -p 127.0.0.1:8200:8200 -e VAULT_DEV_ROOT_TOKEN_ID="$VAULT_TOKEN" -e VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200 hashicorp/vault:1.18.5
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8200/v1/sys/health && exit 0; sleep 1; done
           exit 1
-      - run: node experiments/exp-06/runtime-vault.cjs
+      - run: python3 experiments/exp-06/leak-scan.py --result exp-06-runtime-leak-scan.json --report exp-06-runtime-result.json --container vault-integration -- node experiments/exp-06/runtime-vault.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: exp-06-runtime
-          path: exp-06-runtime-result.json
+          path: |
+            exp-06-runtime-result.json
+            exp-06-runtime-leak-scan.json
       - run: docker rm -f vault-integration
         if: always()
