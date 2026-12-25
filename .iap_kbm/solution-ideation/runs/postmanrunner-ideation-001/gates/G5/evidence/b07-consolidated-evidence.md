@@ -123,16 +123,26 @@ CUMPLE = el umbral del plan tiene evidencia; PARCIAL = falta al menos un criteri
 
 | Experimento | Resultado | Evidencia | Falta |
 |---|---|---|---|
-| EXP-01 P0 | PARCIAL | 20/20 casos con paridad Newman y Runtime | Cookies: solo se lee `Set-Cookie`, no se comprueba su persistencia ni reenvío. |
+| EXP-01 P0 | CUMPLE (ver 9.5) | 20/20 casos con paridad Newman y Runtime, incluido reenvío de cookie en una segunda petición | Sin revisión independiente. |
 | EXP-02 | PARCIAL | Más de 12 escenarios positivos y negativos | El oráculo lo escribió el mismo autor de las pruebas; no es independiente. |
-| EXP-03 | PARCIAL | 30/10, 10 pares alternados, warmup, umbral ≥ 30 % (mediana 40,17 % en `99063a6`, según la revisión independiente) | La cobertura de rutas no se comprueba con el destino en proceso separado, que es el que usa CI (regresión introducida en PR #8). |
+| EXP-03 | CUMPLE (ver 9.5) | 30/10, 10 pares alternados, warmup, umbral ≥ 30 % exigido en CI; cobertura de rutas verificada en las 20 ejecuciones medidas | Sin revisión independiente. |
 | EXP-04 | PARCIAL | 5 formatos, casos negativos y positivos | Nulos, límites y snapshots con hash. |
 | EXP-05 | PARCIAL | 10 repeticiones por estrategia, secuencias iguales | Prueba de agotamiento. |
-| EXP-06 P0 | PARCIAL | Denegación, token expirado y revocado, ruta ausente, codificaciones en reporte, egress con `--network none` | Canarios no buscados en logs, stdout ni stderr; el bloqueo de egress es del contenedor de prueba, no un control del producto. |
+| EXP-06 P0 | PARCIAL (ver 9.5) | Denegación, token expirado y revocado, secreto ausente, codificaciones, canarios buscados en stdout, stderr, reportes y logs de Vault, egress con `--network none` | La restricción de egress y de scripts no es un control del producto: es del contenedor de prueba y del prototipo. Brecha crítica. |
 | EXP-07 | PARCIAL | 3 ambientes, 3 denegaciones cruzadas, 3 contextos inválidos | No se compara el hash de la colección entre ambientes. |
 | EXP-08 | PARCIAL | 18 resultados correlacionados, teardown, consumidores JUnit y Allure | Sin validación formal de esquemas; los eventos no llevan identificador de run. |
 | EXP-09 | CUMPLE (alcance de operador único) | [Conciliación](exp09-single-operator-reconciliation.md) | Usabilidad, preferencia y adopción fuera de alcance y sin medir. |
 
 ### 9.4 Lectura
 
-Los dos experimentos P0 (EXP-01 y EXP-06) están PARCIALES. El plan condiciona "persevere" a que P0 cumpla, así que G5 sigue **CONDITIONAL** salvo que una persona acepte explícitamente los riesgos.
+EXP-06 (P0) sigue PARCIAL. El plan condiciona "persevere" a que P0 cumpla, así que G5 sigue **CONDITIONAL** salvo que una persona acepte explícitamente los riesgos.
+
+### 9.5 Actualización: rutas, cookies y fugas en logs
+
+SHA de código: `33895ec` (rama `fix/g5-p0-gaps`). Certificación común: run `51735616794`; integrado: `51735618018`; críticos: `51735617987`; integración Vault: `51735617957`. Todos en éxito.
+
+- Cobertura de rutas: el destino en proceso separado registra las rutas y la sonda las compara en cada ejecución medida.
+- Cookies: el caso exige que la segunda petición envíe `probe=abc`; Newman y Runtime coinciden sin configuración adicional.
+- Fugas: `experiments/exp-06/leak-scan.py` busca los canarios en claro, base64, URL y hexadecimal; falla si la sonda no registra canarios. Resultado en las sondas de Vault: 3 canarios, 4 fuentes, 0 fugas. Sus 7 pruebas detectan la desactivación de la búsqueda (4 fallan).
+- El token raíz de desarrollo queda fuera de la búsqueda porque Vault lo imprime al arrancar; es sintético.
+- No se verificaron de nuevo los digests SHA-256 de los artefactos de estos runs.
