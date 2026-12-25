@@ -5,6 +5,8 @@ on:
       - 'experiments/g5/runtime-integrated.cjs'
       - 'experiments/g5/validate-reporting.py'
       - 'experiments/g5/validate-junit-consumer.py'
+      - 'experiments/g5/bench-target.cjs'
+      - 'experiments/exp-06/leak-scan.py'
       - '.github/workflows/g5-integrated.yml'
       - '.github/actions/prepare-runtime/**'
       - 'package.json'
