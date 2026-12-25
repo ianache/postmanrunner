@@ -4,6 +4,7 @@ on:
     paths:
       - 'experiments/g5/runtime-integrated.cjs'
       - 'experiments/g5/validate-reporting.py'
+      - 'experiments/g5/validate-junit-consumer.py'
       - '.github/workflows/g5-integrated.yml'
       - '.github/actions/prepare-runtime/**'
       - 'package.json'
