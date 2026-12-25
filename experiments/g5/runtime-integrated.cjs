@@ -14,6 +14,10 @@ const events=[];for(let c=0;c<6;c++)for(let i=0;i<3;i++){const id='g5-'+c+'-'+i;
 assert.ok(events.every(e=>e.teardown),'teardown not confirmed for every case');assert.equal(events.length,18);assert.equal(new Set(events.map(x=>x.id)).size,18);assert.equal(events.filter(x=>x.status==='failed').length,3);fs.writeFileSync(out+'/junit.xml','<testsuite tests="18" failures="3">'+events.map(e=>'<testcase name="'+e.id+'">'+(e.status==='failed'?'<failure/>':'')+'</testcase>').join('')+'</testsuite>');save('exp08',{events,scope:'Allure result required-field assertions; official schema validation pending'});const leaks=fs.readdirSync(out).filter(f=>{const body=fs.readFileSync(out+'/'+f,'utf8');return exposed.some(s=>body.includes(s));});assert.deepEqual(leaks,[]);save('b05-exposure-scan',{files:fs.readdirSync(out).length,contexts:3,secretsChecked:exposed.length,leaks:0,scope:'every generated secret scanned against the artifact directory'});
 const failureEvidence=[];
 let assertionFailure=null;
+// Negative control: a passing pm.test must never be reported as a failure.
+let falseFailure=null;
+await run([{id:'assertion-control',path:'/ok',testScript:"pm.test('G5 passing control', function () { pm.response.to.have.status(200); });"}],base,{assertion:(message)=>{falseFailure=message||'Postman assertion event received';}});
+assert.equal(falseFailure,null,'passing pm.test was reported as a failure');
 try{
 await run([{id:'assertion-probe',path:'/fail',testScript:"pm.test('G5 Postman assertion expects HTTP 200', function () { pm.response.to.have.status(200); });"}],base,{assertion:(message)=>{assertionFailure=message||'Postman assertion event received';}});
 }finally{
