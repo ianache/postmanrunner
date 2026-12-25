@@ -2,6 +2,8 @@
 
 Estado de G5: **CONDITIONAL**. Este documento no aprueba G5 ni declara PASS de ningún gate.
 
+> **Actualización 2026-12-25:** el §9 concilia cada experimento con los umbrales de `experiment-plan.md` y **prevalece** sobre los resultados de §4, §5 y §6 cuando difieran.
+
 ## 1. SHA certificado
 
 - **SHA de código certificado:** `3f8cb724d01b96767698fe60db79c9520210fd10` (`main`, merge del PR #6).
@@ -95,3 +97,42 @@ Escala: **PASS** = aserción de CI verde con alcance declarado; **PENDIENTE** = 
 Mantener G5 en **CONDITIONAL**. La evidencia de CI sustenta el alcance declarado de B01, B03, B04, B05 y B06 en el SHA `3f8cb72`, pero no cierra los riesgos de B02 ni sustituye la revisión de criterios P0 de EXP-06 y el alcance de B08/EXP-09.
 
 No se propone promover G5 ni iniciar G6. La aprobación corresponde a una persona. EXP-09 se ejecutó con el alcance del protocolo revisado; la equivalencia funcional observada no autoriza una conclusión sobre adopción ni cambia el estado de G5.
+
+## 9. Conciliación contra los umbrales del plan (2026-12-25)
+
+SHA de código: `494d269` (rama `fix/g5-matrix-cr3`). Certificación común: run `51733641761`; integrado: `51733641459`; probes: `51733641430`. Los tres en éxito.
+
+### 9.1 Corrección de CR3-02
+
+La prueba de aserciones era **tautológica**: el helper `run()` leía el callback de Postman Runtime como `(err, cursor, assertions)` en lugar de `(cursor, assertions)`, así que toda aserción, pasara o fallara, contaba como fallo. La evidencia anterior de "fallo de aserción observado" no es válida, incluida la del SHA `3f8cb72` y la de la revisión independiente sobre `99063a6` en ese punto.
+
+- RED: commit `f4c526b`, run `51733354285` falla con `passing pm.test was reported as a failure`.
+- GREEN: commit `494d269`, exige además que el fallo reportado sea el de estado 200 frente a 500.
+
+### 9.2 Hallazgos de la revisión independiente
+
+| Hallazgo | Estado |
+|---|---|
+| CR3-01 conteos Allure | Corregido (`bd266ba`); CI exige total/pasados/fallidos = 18/15/3. Sin reverificación independiente. |
+| CR3-02 aserción y error de runtime | Corregido (`494d269`); el error de runtime exige `ECONNREFUSED` (`6d8cb35`). Sin reverificación independiente. |
+| CR3-03 consumidor JUnit | Corregido: `junitparser==3.2.0` lee `junit.xml` en CI. Sin reverificación independiente. |
+
+### 9.3 Resultado frente al plan
+
+CUMPLE = el umbral del plan tiene evidencia; PARCIAL = falta al menos un criterio.
+
+| Experimento | Resultado | Evidencia | Falta |
+|---|---|---|---|
+| EXP-01 P0 | PARCIAL | 20/20 casos con paridad Newman y Runtime | Cookies: solo se lee `Set-Cookie`, no se comprueba su persistencia ni reenvío. |
+| EXP-02 | PARCIAL | Más de 12 escenarios positivos y negativos | El oráculo lo escribió el mismo autor de las pruebas; no es independiente. |
+| EXP-03 | PARCIAL | 30/10, 10 pares alternados, warmup, umbral ≥ 30 % (mediana 40,17 % en `99063a6`, según la revisión independiente) | La cobertura de rutas no se comprueba con el destino en proceso separado, que es el que usa CI (regresión introducida en PR #8). |
+| EXP-04 | PARCIAL | 5 formatos, casos negativos y positivos | Nulos, límites y snapshots con hash. |
+| EXP-05 | PARCIAL | 10 repeticiones por estrategia, secuencias iguales | Prueba de agotamiento. |
+| EXP-06 P0 | PARCIAL | Denegación, token expirado y revocado, ruta ausente, codificaciones en reporte, egress con `--network none` | Canarios no buscados en logs, stdout ni stderr; el bloqueo de egress es del contenedor de prueba, no un control del producto. |
+| EXP-07 | PARCIAL | 3 ambientes, 3 denegaciones cruzadas, 3 contextos inválidos | No se compara el hash de la colección entre ambientes. |
+| EXP-08 | PARCIAL | 18 resultados correlacionados, teardown, consumidores JUnit y Allure | Sin validación formal de esquemas; los eventos no llevan identificador de run. |
+| EXP-09 | CUMPLE (alcance de operador único) | [Conciliación](exp09-single-operator-reconciliation.md) | Usabilidad, preferencia y adopción fuera de alcance y sin medir. |
+
+### 9.4 Lectura
+
+Los dos experimentos P0 (EXP-01 y EXP-06) están PARCIALES. El plan condiciona "persevere" a que P0 cumpla, así que G5 sigue **CONDITIONAL** salvo que una persona acepte explícitamente los riesgos.
