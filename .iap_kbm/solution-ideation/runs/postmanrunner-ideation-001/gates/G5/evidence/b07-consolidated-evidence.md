@@ -2,6 +2,8 @@
 
 Estado de G5: **CONDITIONAL**. Este documento no aprueba G5 ni declara PASS de ningún gate.
 
+> **Actualización 2026-12-25:** el §9 concilia cada experimento con los umbrales de `experiment-plan.md` y **prevalece** sobre los resultados de §4, §5 y §6 cuando difieran.
+
 ## 1. SHA certificado
 
 - **SHA de código certificado:** `3f8cb724d01b96767698fe60db79c9520210fd10` (`main`, merge del PR #6).
@@ -54,7 +56,7 @@ Escala: **PASS** = aserción de CI verde con alcance declarado; **PENDIENTE** = 
 | EXP-06 | Vault (hardening / integración) | Sin cambio en esta consolidación | Se mantiene la evidencia previa; no se reclama nada nuevo. |
 | EXP-07 | B05 Vault por contexto | PASS (alcance limitado) | Aislamiento y escaneo de exposición en un único Vault dev sintético; no hay servidores DEV, QA y PRE separados; sin expiración ni TLS. |
 | EXP-08 | B06 reportes y teardown | PASS (estructural) | Teardown confirmado por caso y correlación JUnit ↔ Allure; sin validación del esquema oficial de Allure. |
-| EXP-09 | B08 validación humana | **PENDIENTE** | Protocolo publicado; sin participantes ni resultados. No se declara ejecutado. |
+| EXP-09 | B08, comparación funcional de operador único | Equivalencia funcional observada, alcance sintético | [Ejecución local reportada en PR #13](exp09-single-operator-reconciliation.md); corroboración automatizada separada. Repeticiones locales C08 no distinguibles solo por el JSON; adopción no medida. |
 
 ## 5. Matriz de trazabilidad
 
@@ -66,8 +68,8 @@ Escala: **PASS** = aserción de CI verde con alcance declarado; **PENDIENTE** = 
 | B04 | EXP-05 | integrated / integrated | g5-integrated | PASS (alcance limitado) |
 | B05 | EXP-07 | integrated / integrated | g5-integrated, b05-exposure-scan | PASS (alcance limitado) |
 | B06 | EXP-08 | integrated / integrated + correlación | g5-integrated | PASS (estructural) |
-| B07 | — | este documento | — | Parcial: digests sin verificar de forma independiente |
-| B08 | EXP-09 | — | — | PENDIENTE |
+| B07 | — | este documento | — | Digests 8/8 verificados por el workflow independiente del §3; alcance limitado a ese SHA |
+| B08 | EXP-09 | Operador único reportado; corroboración automatizada separada | [Conciliación EXP-09](exp09-single-operator-reconciliation.md) | Equivalencia funcional observada; adopción no medida |
 
 ## 6. Brechas resueltas y pendientes
 
@@ -78,8 +80,8 @@ Escala: **PASS** = aserción de CI verde con alcance declarado; **PENDIENTE** = 
 - B04: ejecutar la aleatorización real de Postman Runtime, si se requiere como criterio.
 - B05: servidores DEV, QA y PRE separados, expiración de secretos y TLS.
 - B06: validación contra el esquema oficial de Allure.
-- B07: verificación independiente de SHA-256 de los artefactos desde una descarga permitida.
-- B08 / EXP-09: seis participantes (dos QA, dos Developers, dos DevOps) y resultados humanos reales.
+- B07: integridad de los ZIP del SHA de §1 verificada en §3; no extrapolar el resultado a otro SHA.
+- B08 / EXP-09: no se requiere repetir la comparación funcional completa; la trazabilidad independiente de ambas invocaciones originales de C08 no se demuestra con los JSON idénticos. Usabilidad por rol y costo de adopción quedan sin medir.
 
 ## 7. Riesgos residuales
 
@@ -92,6 +94,55 @@ Escala: **PASS** = aserción de CI verde con alcance declarado; **PENDIENTE** = 
 
 ## 8. Decisión técnica propuesta
 
-Mantener G5 en **CONDITIONAL**. La evidencia de CI sustenta el alcance declarado de B01, B03, B04, B05 y B06 en el SHA `3f8cb72`, pero no cierra B02, B07 ni B08/EXP-09.
+Mantener G5 en **CONDITIONAL**. La evidencia de CI sustenta el alcance declarado de B01, B03, B04, B05 y B06 en el SHA `3f8cb72`, pero no cierra los riesgos de B02 ni sustituye la revisión de criterios P0 de EXP-06 y el alcance de B08/EXP-09.
 
-No se propone promover G5 ni iniciar G6. La aprobación corresponde a una persona, y EXP-09 debe ejecutarse antes de cualquier revisión de certificación completa.
+No se propone promover G5 ni iniciar G6. La aprobación corresponde a una persona. EXP-09 se ejecutó con el alcance del protocolo revisado; la equivalencia funcional observada no autoriza una conclusión sobre adopción ni cambia el estado de G5.
+
+## 9. Conciliación contra los umbrales del plan (2026-12-25)
+
+SHA de código: `494d269` (rama `fix/g5-matrix-cr3`). Certificación común: run `51733641761`; integrado: `51733641459`; probes: `51733641430`. Los tres en éxito.
+
+### 9.1 Corrección de CR3-02
+
+La prueba de aserciones era **tautológica**: el helper `run()` leía el callback de Postman Runtime como `(err, cursor, assertions)` en lugar de `(cursor, assertions)`, así que toda aserción, pasara o fallara, contaba como fallo. La evidencia anterior de "fallo de aserción observado" no es válida, incluida la del SHA `3f8cb72` y la de la revisión independiente sobre `99063a6` en ese punto.
+
+- RED: commit `f4c526b`, run `51733354285` falla con `passing pm.test was reported as a failure`.
+- GREEN: commit `494d269`, exige además que el fallo reportado sea el de estado 200 frente a 500.
+
+### 9.2 Hallazgos de la revisión independiente
+
+| Hallazgo | Estado |
+|---|---|
+| CR3-01 conteos Allure | Corregido (`bd266ba`); CI exige total/pasados/fallidos = 18/15/3. Sin reverificación independiente. |
+| CR3-02 aserción y error de runtime | Corregido (`494d269`); el error de runtime exige `ECONNREFUSED` (`6d8cb35`). Sin reverificación independiente. |
+| CR3-03 consumidor JUnit | Corregido: `junitparser==3.2.0` lee `junit.xml` en CI. Sin reverificación independiente. |
+
+### 9.3 Resultado frente al plan
+
+CUMPLE = el umbral del plan tiene evidencia; PARCIAL = falta al menos un criterio.
+
+| Experimento | Resultado | Evidencia | Falta |
+|---|---|---|---|
+| EXP-01 P0 | CUMPLE (ver 9.5) | 20/20 casos con paridad Newman y Runtime, incluido reenvío de cookie en una segunda petición | Sin revisión independiente. |
+| EXP-02 | PARCIAL | Más de 12 escenarios positivos y negativos | El oráculo lo escribió el mismo autor de las pruebas; no es independiente. |
+| EXP-03 | CUMPLE (ver 9.5) | 30/10, 10 pares alternados, warmup, umbral ≥ 30 % exigido en CI; cobertura de rutas verificada en las 20 ejecuciones medidas | Sin revisión independiente. |
+| EXP-04 | PARCIAL | 5 formatos, casos negativos y positivos | Nulos, límites y snapshots con hash. |
+| EXP-05 | PARCIAL | 10 repeticiones por estrategia, secuencias iguales | Prueba de agotamiento. |
+| EXP-06 P0 | PARCIAL (ver 9.5) | Denegación, token expirado y revocado, secreto ausente, codificaciones, canarios buscados en stdout, stderr, reportes y logs de Vault, egress con `--network none` | La restricción de egress y de scripts no es un control del producto: es del contenedor de prueba y del prototipo. Brecha crítica. |
+| EXP-07 | PARCIAL | 3 ambientes, 3 denegaciones cruzadas, 3 contextos inválidos | No se compara el hash de la colección entre ambientes. |
+| EXP-08 | PARCIAL | 18 resultados correlacionados, teardown, consumidores JUnit y Allure | Sin validación formal de esquemas; los eventos no llevan identificador de run. |
+| EXP-09 | CUMPLE (alcance de operador único) | [Conciliación](exp09-single-operator-reconciliation.md) | Usabilidad, preferencia y adopción fuera de alcance y sin medir. |
+
+### 9.4 Lectura
+
+EXP-06 (P0) sigue PARCIAL. El plan condiciona "persevere" a que P0 cumpla, así que G5 sigue **CONDITIONAL** salvo que una persona acepte explícitamente los riesgos.
+
+### 9.5 Actualización: rutas, cookies y fugas en logs
+
+SHA de código: `33895ec` (rama `fix/g5-p0-gaps`). Certificación común: run `51735616794`; integrado: `51735618018`; críticos: `51735617987`; integración Vault: `51735617957`. Todos en éxito.
+
+- Cobertura de rutas: el destino en proceso separado registra las rutas y la sonda las compara en cada ejecución medida.
+- Cookies: el caso exige que la segunda petición envíe `probe=abc`; Newman y Runtime coinciden sin configuración adicional.
+- Fugas: `experiments/exp-06/leak-scan.py` busca los canarios en claro, base64, URL y hexadecimal; falla si la sonda no registra canarios. Resultado en las sondas de Vault: 3 canarios, 4 fuentes, 0 fugas. Sus 7 pruebas detectan la desactivación de la búsqueda (4 fallan).
+- El token raíz de desarrollo queda fuera de la búsqueda porque Vault lo imprime al arrancar; es sintético.
+- No se verificaron de nuevo los digests SHA-256 de los artefactos de estos runs.

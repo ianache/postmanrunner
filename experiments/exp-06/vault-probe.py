@@ -15,6 +15,12 @@ for env in ('dev','qa','pre'):
     api('secret/data/'+env+'/microservicio1',data={'data':{'client_secret':CANARY+env}})
 api('sys/policies/acl/qa-only',data={'policy':'path "secret/data/qa/microservicio1" { capabilities = ["read"] }'})
 TOKEN=api('auth/token/create',data={'policies':['qa-only'],'no_default_policy':True})['auth']['client_token']
+def canary(value):
+    # Values that leak-scan.py must not find in output, reports or logs.
+    if os.environ.get('CANARY_FILE'):
+        with open(os.environ['CANARY_FILE'],'a') as f: f.write(value+'\n')
+    return value
+canary(CANARY); canary(TOKEN)
 class Tests(unittest.TestCase):
     def test_01_qa_read(self): self.assertTrue(resolve('qa',TOKEN)==CANARY+'qa')
     def test_02_dev_denied(self):
@@ -33,7 +39,7 @@ class Tests(unittest.TestCase):
     def test_08_missing_env(self):
         with self.assertRaises(ValueError): resolve('',TOKEN)
     def test_09_revoked_token(self):
-        t=api('auth/token/create',data={'policies':['qa-only']})['auth']['client_token']
+        t=canary(api('auth/token/create',data={'policies':['qa-only']})['auth']['client_token'])
         api('auth/token/revoke',data={'token':t})
         with self.assertRaises(urllib.error.HTTPError): resolve('qa',t)
     def test_10_write_denied(self):
