@@ -4,7 +4,7 @@ ideation_stage: experiment
 id: PSR-SOL-005
 title: "Plan experimental — Postman Runner"
 description: "Protocolo de validación falsable del concepto C08."
-version: "0.1.0"
+version: "0.2.0"
 status: draft
 owner: team:engineering
 classification: public
@@ -26,7 +26,7 @@ related: []
 ---
 # Plan experimental
 ## Contexto
-C08 seleccionado en G4. Greenfield. Este plan propone pruebas, no resultados. Baseline y corpus empresarial pendientes. Usar datos sintéticos y servicios locales aislados; fijar versiones, SHA, configuración, semilla, hardware y denominadores en cada ejecución.
+C08 seleccionado en G4. Greenfield. El plan define protocolos; los resultados observados se mantienen por separado como evidencia, con su alcance y limitaciones. Baseline y corpus empresarial pendientes. Usar datos sintéticos y servicios locales aislados; fijar versiones, SHA, configuración, semilla cuando corresponda, hardware y denominadores en cada ejecución.
 
 ## Matriz de incertidumbre
 | Dimensión | Hipótesis | Riesgo | Experimento |
@@ -34,12 +34,13 @@ C08 seleccionado en G4. Greenfield. Este plan propone pruebas, no resultados. Ba
 | Factibilidad | Runtime preserva semántica | Crítico | EXP-01 |
 | Factibilidad | Secretos no se filtran | Crítico | EXP-06 |
 | Factibilidad | Selección y datos deterministas | Alto | EXP-02/04/05/07 |
-| Viabilidad | Ahorro supera coste de integración | Alto | EXP-03/09 |
-| Deseabilidad | QA y DevOps prefieren flujo reutilizable | Alto | EXP-09 |
+| Viabilidad | Ahorro supera coste de integración | Alto | EXP-03; coste y mantenimiento aún no validados |
+| Deseabilidad | QA y DevOps prefieren flujo reutilizable | Alto | Sin validación en el alcance revisado de EXP-09 |
+| Factibilidad | Newman y C08 conservan resultados equivalentes y reproducibles en escenarios seleccionados | Alto | EXP-09 |
 | Factibilidad | Reportes correlacionables | Medio | EXP-08 |
 
 ## Protocolos
-Todos los experimentos tienen estado not-tested. Los tamaños son propuestas de exploración, no muestras representativas estadísticas.
+Los protocolos siguientes no implican aprobación de sus resultados. La evidencia ejecutada y sus límites se registran por separado; las muestras no son representativas estadísticamente.
 | ID | Hipótesis y procedimiento | Muestra y umbral | Evidencia |
 |---|---|---|---|
 | EXP-01 P0 | Comparar Newman y Runtime candidato sobre servidor HTTP local; cubrir scripts, auth, variables, cookies, errores y control de flujo | 20 casos distintos para detectar divergencias; M06 >=95% paridad, investigar cada diferencia; ninguna divergencia crítica | resultados pareados y versiones |
@@ -50,10 +51,14 @@ Todos los experimentos tienen estado not-tested. Los tamaños son propuestas de 
 | EXP-06 P0 | Vault KV v2 local con credenciales sintéticas, permisos por ambiente; comprobar errores, logs, reportes, plan, stdout/stderr y exfiltración por scripts | 12 escenarios incluyendo acceso denegado, token expirado, secreto ausente, codificación y egress; M04 cero canarios detectados fuera del destino autorizado; fallo cerrado | informe redaccionado, nunca valores |
 | EXP-07 P1 | Ejecutar mismo caso con env=dev,qa,pre; resolver vault:secret/${env}/microservicio1/client_secret; probar variable ausente e intento de escape de ruta | 3 ambientes y 3 casos negativos; M05 cero cambios a colección y ruta correcta, negativos rechazados | hashes y referencias no sensibles |
 | EXP-08 P2 | Emitir eventos sanitizados y transformar JSON/JUnit/Allure; validar esquemas y correlación | 6 casos x 3 iteraciones incluyendo fallo y teardown; M07 100% correlación run/case/iteration y estados coherentes | reportes sintéticos |
-| EXP-09 P2 | Comparar flujo actual y prototipo con QA, Dev y DevOps voluntarios; medir tiempo, errores y esfuerzo de mantenimiento | 2 participantes por rol como piloto cualitativo; propuesta >=4/6 prefieren prototipo y mediana de preparación menor; registrar horas de construcción y mantenimiento estimado | notas anonimizadas y mediciones |
+| EXP-09 P2 | Comparar Newman y C08 sobre los mismos escenarios sintéticos, colección, fixtures, ambientes y reinicios; alternar orden y conservar cada reporte | Dos rondas por herramienta y escenario; equivalencia de peticiones, códigos HTTP y aserciones, y repetición de los mismos resultados y fallos; identificar versión, estado y desviaciones | JSON por intento, registro, hashes y revisión de discrepancias |
 
 ## Ética, seguridad y ejecución
 No usar secretos reales, PII ni endpoints de producción. Consentimiento para entrevistas; no publicar identidad. Vault dev solo en entorno aislado, nunca producción. SQL con permisos mínimos y consultas autorizadas. Restringir egress de scripts; si no es posible, marcar brecha crítica. Ejecutar P0 primero, luego P1, P2. Registrar resultados PASS/FAIL/INCONCLUSIVE con evidencia, fecha y SHA; no convertir ausencia de evidencia en PASS. Comparar C01 como fallback si C08 falla paridad o coste.
 
 ## Decision log
-EXP-01 a EXP-09: not-tested; resultados vacíos. Persevere si P0 cumple y restantes alcanzan umbrales o riesgos explícitamente aceptados; pivot si paridad, seguridad o coste exigen reducir alcance o cambiar motor; stop si no existe mitigación viable de seguridad. No aprobar adopción productiva por una PoC. G5 requiere revisión humana; si se difiere ejecución, declarar brechas y mantener outcome CONDITIONAL hasta decisión de gobierno compatible con el core.
+El 2026-12-19, ante la elección entre mantener el criterio de seis participantes o revisar EXP-09 hacia equivalencia y reproducibilidad, la persona solicitante indicó: «deseo mantener equivalencia y reproducibilidad». Esta decisión cambia el alcance de EXP-09; no aprueba G5 ni acepta riesgos. El criterio anterior de preferencia >=4/6 y mediana de preparación menor queda retirado del protocolo revisado, pero la deseabilidad y el coste permanecen sin validar y no deben presentarse como resueltos.
+
+EXP-09: dos rondas automatizadas de cuatro escenarios por herramienta mostraron equivalencia y reproducibilidad dentro de ese corpus; Node 24 difiere del requisito documentado de Node 22 y se reutilizó una API ya activa. Detalles y SHA en `.iap_kbm/solution-ideation/runs/postmanrunner-ideation-001/gates/G5/evidence/exp09-repeticiones-automatizadas.md`. Este resultado no valida usabilidad humana, preferencia, coste, rendimiento ni compatibilidad general. Para EXP-01–08, consultar las evidencias de G5 y sus límites; no asumir resultados a partir de este plan.
+
+Persevere si P0 cumple y restantes alcanzan umbrales o riesgos explícitamente aceptados; pivot si paridad, seguridad o coste exigen reducir alcance o cambiar motor; stop si no existe mitigación viable de seguridad. No aprobar adopción productiva por una PoC. G5 requiere revisión humana; mantener outcome CONDITIONAL hasta decisión de gobierno compatible con el core.
